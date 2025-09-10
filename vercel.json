@@ -1,8 +1,8 @@
 {
   "builds": [
-    { "src": "start.sh", "use": "@vercel/python" }
+    { "src": "main.py", "use": "@vercel/python" }
   ],
   "routes": [
-    { "src": "/(.*)", "dest": "/start.sh" }
+    { "src": "/(.*)", "dest": "main.py" }
   ]
 }
