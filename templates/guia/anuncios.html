@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+{% block title %}Anúncios do Guia{% endblock %}
+{% block content %}
+<!-- Navbar padrão dashboard hóspede -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/hospede/dashboard">
+            <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+            <span class="text-white fw-bold"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div style="height: 70px;"></div>
+<!-- Navbar padrão dashboard hóspede -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/hospede/dashboard">
+            <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+            <span class="text-white fw-bold"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div style="height: 70px;"></div>
+<div class="container mt-4">
+    <h2>Criar Anúncio de Evento/Viagem</h2>
+    {% if erro_guia %}
+    <div class="alert alert-danger">{{ erro_guia }}</div>
+    {% endif %}
+    <form id="formAnuncioGuia" class="mb-4 bg-white p-4 rounded shadow-sm border" enctype="multipart/form-data" autocomplete="off" {% if erro_guia %}style="pointer-events:none;opacity:0.5;"{% endif %}>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="tituloAnuncio" class="form-label">Título do Evento/Viagem</label>
+                <input type="text" class="form-control" id="tituloAnuncio" name="titulo" required>
+            </div>
+            <div class="col-md-4">
+                <label for="tipoEvento" class="form-label">Tipo</label>
+                <select class="form-select" id="tipoEvento" name="tipo_evento" required>
+                    <option value="Passeio">Passeio</option>
+                    <option value="Viagem">Viagem</option>
+                    <option value="Excursão">Excursão</option>
+                    <option value="Evento">Evento</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="precoAnuncio" class="form-label">Preço (R$)</label>
+                <input type="number" class="form-control" id="precoAnuncio" name="preco" min="0" step="0.01" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label for="tipos" class="form-label">Tipo(s) do Anúncio</label>
+                <select class="form-select" id="tipos" name="tipos" multiple required>
+                    <option value="hospedagem">Hospedagem</option>
+                    <option value="frotista">Frotista</option>
+                    <option value="passeio">Passeio</option>
+                    <option value="viagem">Viagem</option>
+                    <option value="evento">Evento</option>
+                </select>
+                <small class="form-text text-muted">Segure Ctrl (ou Cmd) para selecionar mais de um.</small>
+            </div>
+            <div class="col-md-6">
+                <label for="descricaoAnuncio" class="form-label">Descrição</label>
+                <input type="text" class="form-control" id="descricaoAnuncio" name="descricao" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-3">
+                <label for="localAnuncio" class="form-label">Local</label>
+                <input type="text" class="form-control" id="localAnuncio" name="local" required>
+            </div>
+            <div class="col-md-3">
+                <label for="dataEvento" class="form-label">Data do Evento</label>
+                <input type="date" class="form-control" id="dataEvento" name="data_evento">
+            </div>
+            <div class="col-md-3">
+                <label for="linkContatoAnuncio" class="form-label">Link de Contato (WhatsApp/URL)</label>
+                <input type="url" class="form-control" id="linkContatoAnuncio" name="link_contato" placeholder="https://wa.me/55...">
+            </div>
+            <div class="col-md-3">
+                <label for="notaAnuncio" class="form-label">Nota (0 a 10)</label>
+                <input type="number" class="form-control" id="notaAnuncio" name="nota" min="0" max="10" step="0.1" placeholder="Ex: 8.7">
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label for="imagensAnuncio" class="form-label">Fotos do Evento/Viagem</label>
+                <input type="file" class="form-control" id="imagensAnuncio" name="imagens" accept="image/*" multiple>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Benefícios</label>
+                <div id="beneficiosAnuncioGuia" class="d-flex flex-wrap gap-1">
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Café da manhã"> Café da manhã</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Wi-Fi"> Wi-Fi</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Estacionamento"> Estacionamento</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Piscina"> Piscina</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Academia"> Academia</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Ar-condicionado"> Ar-condicionado</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Pet friendly"> Pet friendly</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Acessibilidade"> Acessibilidade</label>
+                    <label class="badge rounded-pill text-bg-light border"><input type="checkbox" name="beneficios" value="Serviço de quarto"> Serviço de quarto</label>
+                </div>
+            </div>
+        </div>
+    <input type="hidden" id="guiaId" name="guia_id" value="{{ user.id if user else '' }}">
+    <!-- O campo guia_id agora aceita qualquer usuário logado -->
+    <button type="submit" class="btn btn-success mt-4 w-100">Criar Anúncio</button>
+    <div id="mensagemAnuncioGuia" class="mt-2"></div>
+    </form>
+
+    <div class="card mb-4 border-0 bg-transparent">
+        <div class="card-header bg-white border-0 mb-3" style="font-size:1.5rem;font-weight:600;color:#2a2a2a;"><i class="fas fa-calendar-alt me-2"></i>Meus Anúncios de Eventos/Viagens</div>
+        <div class="card-body p-0">
+            <div class="row g-4" id="guiaCards"></div>
+            <hr class="my-4">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelaGuia">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Preço</th>
+                            <th>Local</th>
+                            <th>Data</th>
+                            <th>Nota</th>
+                            <th>Benefícios</th>
+                            <th>Publicado por</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Anúncios serão inseridos aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/js/cards_unificados.js"></script>
+<script>
+// Garante que o campo guia_id seja preenchido com o valor do cookie user_id
+document.getElementById('formAnuncioGuia').addEventListener('submit', function(e) {
+    var guiaIdInput = document.getElementById('guiaId');
+    if (guiaIdInput && (!guiaIdInput.value || guiaIdInput.value === '')) {
+        // Tenta pegar do cookie
+        var userId = document.cookie.split('; ').find(row => row.startsWith('user_id='));
+        if (userId) {
+            guiaIdInput.value = userId.split('=')[1];
+        }
+    }
+});
+</script>
+<style>
+.card-trivago {
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+    transition: box-shadow .2s;
+    border: none;
+    background: #fff;
+}
+.card-trivago:hover {
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.card-img-top {
+    border-radius: 18px 18px 0 0;
+    object-fit: cover;
+    height: 220px;
+}
+.card-body-trivago {
+    padding: 1.2rem 1rem 1rem 1rem;
+}
+.trivago-preco {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #007bff;
+}
+.trivago-titulo {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #222;
+}
+.trivago-local {
+    font-size: .95rem;
+    color: #555;
+}
+.trivago-tipo {
+    font-size: .95rem;
+    color: #007bff;
+    font-weight: 500;
+}
+.trivago-beneficios {
+    margin-top: .5rem;
+    margin-bottom: .5rem;
+}
+.trivago-btn {
+    font-size: 1rem;
+    border-radius: 8px;
+    padding: .5rem 1.2rem;
+}
+</style>
+<script>
+async function carregarGuiaCards() {
+    const container = document.getElementById('guiaCards');
+    container.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>';
+    try {
+        const resp = await fetch('/api/v1/anuncios/guia?limit=24');
+        const anuncios = resp.ok ? await resp.json() : [];
+        if (!anuncios.length) {
+            container.innerHTML = '<div class="alert alert-info">Nenhum anúncio cadastrado.</div>';
+            return;
+        }
+        container.innerHTML = anuncios.map(a => {
+            const img = Array.isArray(a.imagens) && a.imagens.length > 0 ? a.imagens[0] : '/static/images/image.png';
+            const beneficios = Array.isArray(a.beneficios) ? a.beneficios.map(window.chip).join('') : '';
+            return `
+            <div class='col-md-4 col-lg-3'>
+                <div class='card card-trivago h-100'>
+                    <img src='${img}' class='card-img-top' alt='${a.titulo}'>
+                    <div class='card-body card-body-trivago d-flex flex-column'>
+                        <div class='trivago-titulo mb-1'>${a.titulo}</div>
+                        <div class='trivago-tipo mb-1'>${a.tipo_evento || ''}</div>
+                        <div class='mb-1'><small class='text-muted'>${a.guia_nome ? a.guia_nome : (a.guia_id ? `Publicado por usuário ${a.guia_id}` : 'Publicado por Usuário Anônimo')}</small></div>
+                        <div class='trivago-local mb-1'><i class='fas fa-map-marker-alt'></i> ${a.local || a.localidade || ''}</div>
+                        <div class='trivago-beneficios d-flex flex-wrap'>${beneficios}</div>
+                        <div class='mt-auto d-flex justify-content-between align-items-center'>
+                            <span class='trivago-preco'>R$ ${a.preco ? parseFloat(a.preco).toFixed(2) : '-'}</span>
+                            <button class='btn btn-primary trivago-btn' data-bs-toggle='modal' data-bs-target='#modalOferta' data-id='${a.id}'>Ver Oferta</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+        // Adiciona evento para abrir modal ao clicar em "Ver Oferta"
+        container.querySelectorAll('button[data-bs-toggle="modal"]').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const id = btn.getAttribute('data-id');
+                let url = `/api/v1/anuncios/guia/${id}`;
+                const resp = await fetch(url);
+                if (!resp.ok) return;
+                const a = await resp.json();
+                preencherModalOfertaGuia(a);
+            });
+        });
+    } catch(e) {
+        container.innerHTML = '<div class="alert alert-danger">Erro ao carregar anúncios.</div>';
+    }
+}
+window.addEventListener('DOMContentLoaded', carregarGuiaCards);
+
+// Função para renderizar tabela de anúncios de guia
+async function renderTabelaGuia() {
+    const tbody = document.querySelector('#tabelaGuia tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center"><div class="spinner-border text-info"></div></td></tr>';
+    try {
+        const resp = await fetch('/api/v1/anuncios/guia?limit=50');
+        const anuncios = resp.ok ? await resp.json() : [];
+        if (!anuncios.length) {
+            tbody.innerHTML = '<tr><td colspan="10" class="text-center text-info">Nenhum anúncio encontrado.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        anuncios.forEach(a => {
+            const img = Array.isArray(a.imagens) && a.imagens.length > 0 ? a.imagens[0] : '/static/images/image.png';
+            const beneficios = Array.isArray(a.beneficios) ? a.beneficios.join(', ') : (a.beneficios || '-');
+            const publicadoPor = a.guia_nome ? a.guia_nome : (a.guia_id ? `Usuário ${a.guia_id}` : 'Usuário Anônimo');
+            tbody.innerHTML += `<tr>
+                <td><img src='${img}' alt='${a.titulo}' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'></td>
+                <td>${a.titulo || '-'}</td>
+                <td>${a.tipo_evento || '-'}</td>
+                <td>R$ ${a.preco ? parseFloat(a.preco).toFixed(2) : '-'}</td>
+                <td>${a.local || a.localidade || '-'}</td>
+                <td>${a.data_evento || '-'}</td>
+                <td>${a.nota || '-'}</td>
+                <td>${beneficios}</td>
+                <td>${publicadoPor}</td>
+                <td><button class="btn btn-sm btn-outline-danger" onclick="showConfirmModalGuia(${a.id})"><i class="fas fa-trash"></i></button></td>
+            </tr>`;
+        });
+    } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger">Erro ao carregar anúncios.</td></tr>';
+    }
+}
+
+// Modal de confirmação para exclusão
+function showConfirmModalGuia(anuncioId) {
+    let modal = document.getElementById('modalConfirmExclusaoGuia');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modalConfirmExclusaoGuia';
+        modal.innerHTML = `
+        <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.35);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s;">
+            <div style="background:#fff;padding:2rem 2.5rem;border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,0.18);text-align:center;min-width:320px;animation:popIn 0.3s;">
+                <div style="font-size:2.5rem;color:#dc3545;"><i class='fas fa-exclamation-triangle'></i></div>
+                <h5 class="mt-2 mb-3">Deseja realmente excluir este anúncio?</h5>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-danger" id="btnConfirmaExclusaoGuia">Sim, excluir</button>
+                    <button class="btn btn-secondary" id="btnCancelaExclusaoGuia">Cancelar</button>
+                </div>
+            </div>
+        </div>
+        <style>
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes popIn { 0% { transform:scale(0.8); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+        </style>
+        `;
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    document.getElementById('btnConfirmaExclusaoGuia').onclick = function() {
+        excluirAnuncioGuia(anuncioId);
+        modal.style.display = 'none';
+    };
+    document.getElementById('btnCancelaExclusaoGuia').onclick = function() {
+        modal.style.display = 'none';
+    };
+}
+
+// Função para excluir anúncio de guia
+async function excluirAnuncioGuia(anuncioId) {
+    try {
+        await fetch(`/api/v1/anuncios/${anuncioId}`, { method: 'DELETE' });
+        renderTabelaGuia();
+    } catch (e) {
+        alert('Erro ao excluir anúncio.');
+    }
+}
+
+// Chama renderização da tabela ao carregar e após criar/excluir anúncio
+window.addEventListener('DOMContentLoaded', renderTabelaGuia);
+
+// Após criar anúncio, recarrega cards e tabela
+document.getElementById('formAnuncioGuia').addEventListener('submit', async function(e) {
+    // ...existing code...
+    setTimeout(() => { renderTabelaGuia(); }, 500);
+});
+
+function preencherModalOfertaGuia(a) {
+    document.getElementById('ofertaTitulo').textContent = a.titulo || 'Evento/Viagem';
+    document.getElementById('ofertaDesc').textContent = a.descricao || '';
+    document.getElementById('ofertaLocal').textContent = a.local || a.localidade || '';
+    // Swiper imagens
+    const swiperWrapper = document.querySelector('#swiperOferta .swiper-wrapper');
+    swiperWrapper.innerHTML = '';
+    (a.imagens || ['/static/images/image.png']).forEach(img => {
+        swiperWrapper.innerHTML += `<div class='swiper-slide'><img src='${img}' class='img-fluid rounded'></div>`;
+    });
+    document.getElementById('ofertaValor').textContent = a.preco ? `R$ ${parseFloat(a.preco).toFixed(2)}` : '-';
+    const beneficiosEl = document.getElementById('ofertaBeneficios');
+    beneficiosEl.innerHTML = Array.isArray(a.beneficios) ? a.beneficios.map(window.chip).join('') : '';
+    document.getElementById('reservaAnuncioId').value = a.id;
+}
+
+document.getElementById('formAnuncioGuia').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    // Adiciona tipos como lista
+    const tiposSelect = form.querySelector('#tipos');
+    const tipos = Array.from(tiposSelect.selectedOptions).map(opt => opt.value);
+    formData.delete('tipos');
+    tipos.forEach(t => formData.append('tipos', t));
+    // Adiciona benefícios como lista
+    const beneficios = Array.from(form.querySelectorAll('input[name="beneficios"]:checked')).map(cb => cb.value);
+    formData.delete('beneficios');
+    beneficios.forEach(b => formData.append('beneficios', b));
+    // Permite criar anúncio sem guia_id
+    const guiaIdInput = form.querySelector('#guiaId');
+    if (guiaIdInput && guiaIdInput.value) {
+        formData.set('guia_id', guiaIdInput.value);
+    } else {
+        formData.delete('guia_id'); // Remove se não existir
+    }
+    // Envia para o endpoint
+    try {
+        const resp = await fetch('/api/v1/anuncios/guia', {
+            method: 'POST',
+            body: formData
+        });
+        const msgEl = document.getElementById('mensagemAnuncioGuia');
+        if (resp.ok) {
+            msgEl.innerHTML = '<div class="alert alert-success">Seu anúncio foi publicado! 🎉<br>Agora ele aparece para todos na lista de eventos/viagens.</div>';
+            form.reset();
+            carregarGuiaCards();
+        } else {
+            const erro = await resp.json();
+            msgEl.innerHTML = `<div class='alert alert-danger'>${erro.detail || 'Erro ao criar anúncio.'}</div>`;
+        }
+    } catch (err) {
+        document.getElementById('mensagemAnuncioGuia').innerHTML = '<div class="alert alert-danger">Erro ao criar anúncio.</div>';
+    }
+});
+</script>
+{% endblock %}

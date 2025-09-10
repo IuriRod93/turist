@@ -1,0 +1,317 @@
+{% extends "cliente/base_cliente.html" %}
+{% block title %}Turist - Encontre Serviços de Turismo{% endblock %}
+{% block content %}
+<style>
+.hero-trivago {
+    background: linear-gradient(90deg, #1976d2 60%, #ffd600 100%);
+    color: #fff;
+    padding: 3.5rem 0 2.5rem 0;
+    margin-bottom: 2.5rem;
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.hero-trivago .logo {
+    max-width: 120px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+}
+.hero-trivago h1 {
+    font-size: 2.7rem;
+    font-weight: 700;
+    margin-top: 1.2rem;
+}
+.hero-trivago p.lead {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.hero-trivago .form-busca {
+    max-width: 700px;
+    margin: 0 auto;
+}
+.hero-trivago .form-control, .hero-trivago .form-select {
+    font-size: 1.15rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.hero-trivago .btn-busca {
+    font-size: 1.15rem;
+    border-radius: 10px;
+    font-weight: 600;
+    background: #ffd600;
+    color: #222;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.dashboard-cards {
+    margin-top: -2.5rem;
+}
+</style>
+<div class="hero-trivago text-center">
+    <img src="/static/images/turist.jpeg" alt="Turist" class="logo">
+    <h1>Encontre o melhor do turismo em um só lugar</h1>
+    <p class="lead">Compare hospedagens, passeios, frotistas e guias/agências. Reserve fácil, rápido e seguro!</p>
+    <form class="row justify-content-center form-busca" id="formBuscaServicos" autocomplete="off">
+        <div class="col-md-6 col-lg-5 mb-2">
+                <input type="text" class="form-control rounded-pill shadow-sm" style="max-width:320px;" placeholder="Buscar hotéis, passeios, frotistas..." id="inputBusca">
+        </div>
+        <div class="col-md-4 col-lg-3 mb-2">
+                <select class="form-select rounded-pill shadow-sm" style="max-width:180px;" id="selectCategoria">
+                    <option value="">Todos os serviços</option>
+                    <option value="hospedagens">Hospedagens</option>
+                    <option value="passeios">Passeios</option>
+                    <option value="frotistas">Frotistas</option>
+                    <option value="guias">Guias/Agências</option>
+                </select>
+        </div>
+        <div class="col-md-2 col-lg-2 mb-2">
+                <button class="btn btn-warning rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-2 shadow-sm" type="button">
+                    <i class="fas fa-search"></i>
+                    <span>Buscar</span>
+                </button>
+        </div>
+    </form>
+</div>
+<div class="container dashboard-cards">
+    <div class="row" id="homeCards"></div>
+</div>
+<!-- Modal Oferta -->
+<!-- Modal Oferta -->
+<div class="modal fade" id="modalOferta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ofertaTitulo">Detalhes da Oferta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <!-- Swiper -->
+                        <div id="swiperOferta" class="swiper mb-3">
+                            <div class="swiper-wrapper">
+                                <!-- Slides serão inseridos aqui -->
+                            </div>
+                            <div class="swiper-pagination"></div>
+                            <div class="swiper-button-next"></div>
+                            <div class="swiper-button-prev"></div>
+                        </div>
+                        <h6 class="mb-3 d-flex align-items-center">
+                            <span id="ofertaTipo" class="badge bg-info me-2">Frotista</span>
+                            <span id="dataEventoModal" class="badge bg-warning text-dark ms-2" style="display:none"></span>
+                            <span id="ofertaLocal" class="text-muted small"></span>
+                        </h6>
+                        <p id="ofertaDesc" class="mb-3"></p>
+                        <div class="mb-3">
+                            <h6 class="mb-2">Benefícios:</h6>
+                            <div id="ofertaBeneficios"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="mb-3">Faça sua reserva</h5>
+                                <div class="mb-3">
+                                    <p class="m-0">Valor:</p>
+                                    <h3 class="trivago-preco" id="ofertaValor">R$ 0,00</h3>
+                                </div>
+                                <p class="mb-3">Anunciante: <span id="ofertaAutor">-</span></p>
+                                <form id="formReservaOferta">
+                                    <input type="hidden" id="reservaAnuncioId">
+                                    <div class="mb-3">
+                                        <label for="nomeCliente" class="form-label">Seu Nome</label>
+                                        <input type="text" class="form-control" id="nomeCliente" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contatoCliente" class="form-label">Contato (telefone ou email)</label>
+                                        <input type="text" class="form-control" id="contatoCliente" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="dataInicioServico" class="form-label">Data de Início</label>
+                                        <input type="date" class="form-control" id="dataInicioServico" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="dataFimServico" class="form-label">Data de Fim</label>
+                                        <input type="date" class="form-control" id="dataFimServico" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="diasServico" class="form-label">Quantidade de Dias</label>
+                                        <input type="number" class="form-control" id="diasServico" min="1" value="1" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="observacoesServico" class="form-label">Observações</label>
+                                        <textarea class="form-control" id="observacoesServico" rows="2" placeholder="Informações adicionais sobre a reserva..."></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-text text-muted">
+                                            <i class="fas fa-info-circle"></i> Os valores podem variar conforme o período e disponibilidade.
+                                        </div>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success">Reservar</button>
+                                    </div>
+                                    <div id="msgReservaOferta" class="mt-2"></div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/static/js/cards_unificados.js"></script>
+<script>
+async function carregarHomeCards(filtro = "", categoria = "") {
+    const container = document.getElementById('homeCards');
+    container.innerHTML = '';
+    let urlTodos = '/api/v1/anuncios/todos';
+    let urlFrotista = '/api/v1/anuncios/frotistas';
+    let urlGuia = '/api/v1/anuncios/guia';
+    try {
+        const [respTodos, respFrotista, respGuia] = await Promise.all([
+            fetch(urlTodos),
+            fetch(urlFrotista),
+            fetch(urlGuia)
+        ]);
+        let html = '';
+        let dataTodos = respTodos.ok ? await respTodos.json() : {};
+        let anunciosHospedagemTodos = dataTodos.hospedagem || [];
+        let anunciosHospedagem = [];
+        let anunciosFrotista = respFrotista.ok ? await respFrotista.json() : [];
+        let anunciosGuia = respGuia.ok ? await respGuia.json() : [];
+        window.anuncios = [];
+        // Se vier agrupado por tipo, pega só frotista/guia
+        if (anunciosFrotista.frotista) {
+            anunciosFrotista = anunciosFrotista.frotista;
+        }
+        if (anunciosGuia.guia) {
+            anunciosGuia = anunciosGuia.guia;
+        }
+        // Unifica hospedagem dos dois endpoints, evitando duplicados por id
+        let hospedagemUnificada = [...anunciosHospedagemTodos];
+        anunciosHospedagem.forEach(a => {
+            if (!hospedagemUnificada.some(h => h.id === a.id)) {
+                hospedagemUnificada.push(a);
+            }
+        });
+        window.anuncios = [];
+        if (hospedagemUnificada.length) {
+            html += `<h3 class='mt-4 mb-3'>Hospedagens</h3><div class='row'>`;
+            html += hospedagemUnificada.map(a => window.cardHospedagem(a)).join('');
+            html += '</div>';
+            window.anuncios = window.anuncios.concat(hospedagemUnificada);
+        }
+        if (anunciosFrotista.length) {
+            html += `<h3 class='mt-4 mb-3'>Frotistas</h3><div class='row'>`;
+            html += anunciosFrotista.map(a => window.cardFrotista(a)).join('');
+            html += '</div>';
+            window.anuncios = window.anuncios.concat(anunciosFrotista);
+        }
+        if (anunciosGuia.length) {
+            html += `<h3 class='mt-4 mb-3'>Guias/Agências</h3><div class='row'>`;
+            html += anunciosGuia.map(a => window.cardGuia(a)).join('');
+            html += '</div>';
+            window.anuncios = window.anuncios.concat(anunciosGuia);
+        }
+        // Remover duplicados por id
+        window.anuncios = window.anuncios.filter((a, i, arr) => arr.findIndex(b => b.id === a.id) === i);
+        if (!html) {
+            html = '<div class="alert alert-info">Nenhum anúncio cadastrado.</div>';
+        }
+        container.innerHTML = html;
+    } catch(e) {
+        container.innerHTML = '<div class="alert-info">Nenhum anúncio cadastrado.</div>';
+    }
+}
+window.addEventListener('DOMContentLoaded', () => carregarHomeCards());
+document.getElementById('formBuscaServicos').addEventListener('submit', function(e){
+    e.preventDefault();
+    const filtro = document.getElementById('inputBusca').value.trim();
+    const categoria = document.getElementById('selectCategoria').value;
+    carregarHomeCards(filtro, categoria);
+});
+function preencherModalOferta(a) {
+    // Exibir data do evento ao lado do tipo, se for guia/passeio/evento
+    const dataEventoModal = document.getElementById('dataEventoModal');
+    if (["guia","passeio","evento"].includes((a.tipo_evento||a.tipo||"").toLowerCase())) {
+        if (dataEventoModal) {
+            dataEventoModal.style.display = '';
+            dataEventoModal.textContent = a.data_evento || a.data_inicio || a.data || '-';
+        }
+    } else {
+        if (dataEventoModal) {
+            dataEventoModal.style.display = 'none';
+            dataEventoModal.textContent = '';
+        }
+    }
+    document.getElementById('ofertaTitulo').textContent = a.titulo || a.quarto || 'Anúncio';
+    document.getElementById('ofertaTipo').textContent = a.tipo_evento || a.tipo || '';
+    document.getElementById('ofertaDesc').textContent = a.descricao || '';
+    document.getElementById('ofertaLocal').innerHTML = `<i class='fas fa-map-marker-alt'></i> ${a.localidade || a.local || a.cidade || ''}`;
+    const swiperWrapper = document.querySelector('#swiperOferta .swiper-wrapper');
+    swiperWrapper.innerHTML = '';
+    (a.imagens || [a.imagem_principal || '/static/images/image.png']).forEach(img => {
+        swiperWrapper.innerHTML += `<div class='swiper-slide'><img src='${img}' class='img-fluid rounded'></div>`;
+    });
+    if (window.Swiper) {
+        new Swiper('#swiperOferta', { slidesPerView: 1, navigation: true, pagination: { el: '.swiper-pagination' }, loop: true });
+    }
+    document.getElementById('ofertaValor').textContent = a.valor ? `R$ ${parseFloat(a.valor).toFixed(2)}` : (a.preco ? `R$ ${parseFloat(a.preco).toFixed(2)}` : '-');
+    document.getElementById('ofertaBeneficios').innerHTML = Array.isArray(a.beneficios) ? a.beneficios.map(window.chip).join('') : '';
+    document.getElementById('ofertaAutor').textContent = a.guia_nome || a.autor_nome || a.usuario_nome || a.nome_usuario || '';
+    document.getElementById('reservaAnuncioId').value = a.id;
+    document.getElementById('nomeCliente').value = '';
+    document.getElementById('contatoCliente').value = '';
+    document.getElementById('msgReservaOferta').innerHTML = '';
+}
+document.getElementById('formReservaOferta').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const msgEl = document.getElementById('msgReservaOferta');
+    const anuncioId = document.getElementById('reservaAnuncioId').value;
+    const nome = document.getElementById('nomeCliente').value.trim();
+    const contato = document.getElementById('contatoCliente').value.trim();
+    const dataInicio = document.getElementById('dataInicioServico').value;
+    const dataFim = document.getElementById('dataFimServico').value;
+    const quantidade_dias = parseInt(document.getElementById('diasServico').value) || 1;
+    const observacoes = document.getElementById('observacoesServico').value.trim();
+    if (!anuncioId || !nome || !contato || !dataInicio || !dataFim || !quantidade_dias) {
+        msgEl.innerHTML = '<div class="alert alert-warning">Preencha todos os campos obrigatórios.</div>';
+        return;
+    }
+    try {
+        const resp = await fetch('/api/v1/reservas/hospedagem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                anuncio_id: anuncioId,
+                nome,
+                contato,
+                data_inicio: dataInicio,
+                data_fim: dataFim,
+                quantidade_dias,
+                observacoes
+            })
+        });
+        if (resp.ok) {
+            msgEl.innerHTML = '<div class="alert alert-success">Reserva realizada com sucesso!</div>';
+            setTimeout(() => {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalOferta'));
+                modal.hide();
+                setTimeout(() => modal.dispose(), 1300);
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+            }, 1200);
+        } else {
+            const erro = await resp.json();
+            if (Array.isArray(erro.detail)) {
+                msgEl.innerHTML = `<div class='alert alert-danger'>${erro.detail.map(e => e.msg || JSON.stringify(e)).join('<br>')}</div>`;
+            } else {
+                msgEl.innerHTML = `<div class='alert alert-danger'>${erro.detail || 'Erro ao reservar.'}</div>`;
+            }
+        }
+    } catch (err) {
+        msgEl.innerHTML = '<div class="alert alert-danger">Erro ao reservar.</div>';
+    }
+});
+</script>
+{% endblock %}

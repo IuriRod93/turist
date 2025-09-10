@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Novo Anúncio de Hospedagem</h2>
+    <form id="formAnuncioHospedagem" method="post" enctype="multipart/form-data" action="/api/v1/anuncios/">
+        <div class="mb-3">
+            <label for="titulo" class="form-label">Título</label>
+            <input type="text" class="form-control" id="titulo" name="titulo" required>
+        </div>
+        <div class="mb-3">
+            <label for="descricao" class="form-label">Descrição</label>
+            <textarea class="form-control" id="descricao" name="descricao" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label for="valor" class="form-label">Valor</label>
+            <input type="number" class="form-control" id="valor" name="valor" step="0.01" required>
+        </div>
+        <div class="mb-3">
+            <label for="localidade" class="form-label">Localidade</label>
+            <input type="text" class="form-control" id="localidade" name="localidade" required>
+        </div>
+        <div class="mb-3">
+            <label for="beneficios" class="form-label">Benefícios (separados por vírgula)</label>
+            <input type="text" class="form-control" id="beneficios" name="beneficios">
+        </div>
+        <div class="mb-3">
+            <label for="imagens" class="form-label">Fotos do Anúncio</label>
+            <input type="file" class="form-control" id="imagens" name="imagens" multiple accept="image/*">
+        </div>
+        <button type="submit" class="btn btn-primary">Criar Anúncio</button>
+    </form>
+    <div class="mt-5">
+        <h4>Pré-visualização das fotos</h4>
+        <!-- Swiper -->
+        <div class="swiper-container">
+            <div class="swiper-wrapper" id="swiperWrapper">
+                <!-- Slides serão inseridos via JS -->
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+    </div>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+<script>
+    // Preview das imagens no Swiper
+    document.getElementById('imagens').addEventListener('change', function(e) {
+        const wrapper = document.getElementById('swiperWrapper');
+        wrapper.innerHTML = '';
+        Array.from(e.target.files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const slide = document.createElement('div');
+                slide.className = 'swiper-slide';
+                slide.innerHTML = `<img src='${ev.target.result}' style='width:100%;height:300px;object-fit:cover;' />`;
+                wrapper.appendChild(slide);
+                new Swiper('.swiper-container', {
+                    pagination: { el: '.swiper-pagination' },
+                    navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+{% endblock %}

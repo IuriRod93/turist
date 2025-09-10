@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Pagamento da Empresa - Turist{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <h2>Pagamento e Planos</h2>
+    <form id="formPagamentoEmpresa">
+        <div class="mb-3">
+            <label for="plano" class="form-label">Escolha o Plano</label>
+            <select class="form-select" id="plano" name="plano" required>
+                <option value="">Selecione...</option>
+                <option value="basico" data-valor="99">Básico - R$ 99/mês</option>
+                <option value="pro" data-valor="199">Profissional - R$ 199/mês</option>
+                <option value="premium" data-valor="299">Premium - R$ 299/mês</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="tipo_pagamento" class="form-label">Escolha o método de pagamento</label>
+            <select class="form-select" id="tipo_pagamento" name="tipo_pagamento" required>
+                <option value="pix">Pix (QR Code)</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="valor" class="form-label">Valor do Plano</label>
+            <input type="text" class="form-control" id="valor" name="valor" readonly>
+        </div>
+        <button type="submit" class="btn btn-success">Gerar Cobrança</button>
+    </form>
+        <!-- Modal Pix -->
+        <div class="modal fade" id="pixModal" tabindex="-1" aria-labelledby="pixModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="pixModalLabel">Pagamento via Pix</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body" id="pixInfo"></div>
+                </div>
+            </div>
+        </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const planoSelect = document.getElementById('plano');
+    const valorInput = document.getElementById('valor');
+    const pixInfo = document.getElementById('pixInfo');
+    const tipoPagamentoSelect = document.getElementById('tipo_pagamento');
+    const formPagamento = document.getElementById('formPagamentoEmpresa');
+    const btnTestApi = document.getElementById('btnTestApi');
+    const apiTestResult = document.getElementById('apiTestResult');
+
+    const beneficios = {
+        basico: 'Direito a até <strong>5 anúncios</strong> ativos.',
+        pro: 'Direito a até <strong>10 anúncios</strong> ativos.',
+        premium: 'Direito a até <strong>20 anúncios</strong> ativos.'
+    };
+    const precos = {
+        basico: 99,
+        pro: 199,
+        premium: 299
+    };
+
+    planoSelect.addEventListener('change', function() {
+        const plano = planoSelect.value;
+        valorInput.value = plano ? `R$ ${precos[plano]}` : '';
+        const oldAlert = document.getElementById('beneficio-alert');
+        if (oldAlert) oldAlert.remove();
+        if (beneficios[plano]) {
+            const info = `<div id="beneficio-alert" class="alert alert-primary mt-2">${beneficios[plano]}</div>`;
+            formPagamento.insertAdjacentHTML('beforeend', info);
+        }
+    });
+
+    formPagamento.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        pixInfo.innerHTML = `<div class="alert alert-info"><span class="spinner-border spinner-border-sm"></span> Gerando cobrança Pix, aguarde...</div>`;
+        const plano = planoSelect.value;
+        const tipoPagamento = tipoPagamentoSelect.value;
+        const valor = precos[plano];
+        if (!plano || !tipoPagamento) {
+            pixInfo.innerHTML = `<div class='alert alert-warning'>Selecione o plano e o método de pagamento.</div>`;
+            return;
+        }
+        try {
+            const formData = new FormData();
+            formData.append('plano', plano);
+            formData.append('tipo_pagamento', tipoPagamento);
+            formData.append('valor', valor);
+            const response = await fetch('/pagamento/empresa/pix', {
+                method: 'POST',
+                body: formData
+            });
+            let pagamento;
+            const text = await response.text();
+            try {
+                pagamento = JSON.parse(text);
+            } catch {
+                pixInfo.innerHTML = `<div class='alert alert-danger'>Erro ao processar resposta do servidor.<br><pre>${text}</pre></div>`;
+                return;
+            }
+            // Monta HTML do modal Pix
+            let html = '';
+                        if (tipoPagamento === 'pix' && pagamento.qr_code_base64) {
+                                html = `
+                                    <div class="text-center">
+                                        <h4 class="mb-3">Pagamento via Pix</h4>
+                                        <img src="data:image/png;base64,${pagamento.qr_code_base64}" alt="QR Code Pix" style="max-width:250px; margin-bottom:16px;">
+                                        <p class="mt-3"><strong>Copia e Cola Pix:</strong><br>
+                                            <span class="bg-light p-2 d-block text-break" style="max-width:100%;word-break:break-all;overflow-wrap:break-word;white-space:pre-line;">${pagamento.copia_cola ? pagamento.copia_cola : ''}</span>
+                                        </p>
+                                        <div class="alert alert-primary mt-2">${beneficios[plano]}</div>
+                                        <p class="mt-3"><strong>Plano:</strong> ${pagamento.plano || plano}</p>
+                                        <p><strong>Valor:</strong> R$ ${valor}</p>
+                                        ${pagamento.error ? `<div class='alert alert-danger mt-3'>${pagamento.error}</div>` : ''}
+                                        <div class="alert alert-info mt-3">O acesso à plataforma será liberado após a confirmação do pagamento.</div>
+                                    </div>
+                                `;
+            } else {
+                html = `<div class='alert alert-danger'>Não foi possível gerar o QR Code Pix. Tente novamente.</div>`;
+            }
+            pixInfo.innerHTML = html;
+            // Exibe modal Pix
+            const pixModal = new bootstrap.Modal(document.getElementById('pixModal'));
+            pixModal.show();
+        } catch (err) {
+            pixInfo.innerHTML = `<div class='alert alert-danger'>Erro inesperado ao gerar cobrança Pix.</div>`;
+        }
+    });
+
+    btnTestApi.addEventListener('click', async function() {
+        apiTestResult.innerHTML = '<div class="alert alert-info"><span class="spinner-border spinner-border-sm"></span> Testando API Mercado Pago...</div>';
+        try {
+            const plano = planoSelect.value || 'basico';
+            const tipoPagamento = tipoPagamentoSelect.value || 'pix';
+            const valor = precos[plano] || 99;
+            const formData = new FormData();
+            formData.append('plano', plano);
+            formData.append('tipo_pagamento', tipoPagamento);
+            formData.append('valor', valor);
+            const response = await fetch('/pagamento/empresa/pix', {
+                method: 'POST',
+                body: formData
+            });
+            const text = await response.text();
+            let result;
+            try {
+                result = JSON.parse(text);
+            } catch {
+                result = text;
+            }
+            apiTestResult.innerHTML = `<pre style='background:#f8f9fa;border:1px solid #ccc;padding:8px;'>${typeof result === 'string' ? result : JSON.stringify(result, null, 2)}</pre>`;
+        } catch (err) {
+            apiTestResult.innerHTML = `<div class='alert alert-danger'>Erro ao testar API Mercado Pago.</div>`;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,410 @@
+/* ===== Booking.com Style Custom ===== */
+.booking-hero {
+    background: #f5f6fa;
+    border-bottom: 1px solid #e6e6e6;
+}
+.booking-hero h1 {
+    color: #003580;
+    font-size: 2.2rem;
+    letter-spacing: -1px;
+}
+.booking-hero img {
+    max-width: 90px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.booking-searchbar {
+    background: #fff;
+    border-radius: 2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 0.5rem 1rem;
+    margin-top: 1rem;
+}
+.booking-searchbar input,
+.booking-searchbar select {
+    border-radius: 1.5rem !important;
+    border: 1px solid #d4d7db;
+    font-size: 1.1rem;
+}
+.booking-searchbar .btn-primary {
+    background: #0071c2;
+    border: none;
+    border-radius: 1.5rem;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+.booking-filtros {
+    background: #fff;
+    border-radius: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: none;
+}
+.booking-filtros input,
+.booking-filtros select {
+    border-radius: 1.5rem !important;
+    border: 1px solid #d4d7db;
+    font-size: 1.05rem;
+}
+.booking-filtros .btn {
+    border-radius: 1.5rem;
+    font-weight: 500;
+}
+.booking-filtros label {
+    color: #003580;
+    font-weight: 500;
+}
+.booking-filtros .form-text {
+    color: #6c757d;
+}
+.trivago-section-title, .booking-section-title {
+    color: #003580;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+}
+.trivago-cards-row, .booking-cards-row {
+    row-gap: 2rem;
+}
+/* Logo Turist Navbar - padrão para todos os menus */
+.logo-turist-navbar {
+    height: 60px;
+    width: auto;
+    max-width: 200px;
+    margin-right: 18px;
+    display: block;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    filter: none;
+    padding: 0;
+    border: none;
+}
+@media (max-width: 768px) {
+    .logo-turist-navbar {
+        height: 38px;
+        max-width: 110px;
+        margin-right: 8px;
+    }
+}
+/* ===== TURIST SYSTEM STYLES ===== */
+
+:root {
+    --primary-color: #0056b3;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --info-color: #17a2b8;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+    --turist-blue: #0056b3;
+    --turist-orange: #ff6b35;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* ===== NAVIGATION STYLES ===== */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.navbar-brand img {
+    filter: brightness(0) invert(1);
+}
+
+.navbar-nav .nav-link {
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+    transform: translateY(-1px);
+}
+
+/* ===== CARD STYLES ===== */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e3e6f0;
+    font-weight: 600;
+}
+
+/* ===== BUTTON STYLES ===== */
+.btn {
+    border-radius: 5px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary {
+    background-color: var(--turist-blue);
+    border-color: var(--turist-blue);
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-warning {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+}
+
+/* ===== STATS CARDS ===== */
+.border-left-primary {
+    border-left: 0.25rem solid var(--primary-color) !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid var(--success-color) !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid var(--info-color) !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid var(--warning-color) !important;
+}
+
+/* ===== TABLE STYLES ===== */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 86, 179, 0.05);
+}
+
+/* ===== FORM STYLES ===== */
+.form-control {
+    border-radius: 5px;
+    border: 1px solid #d1d3e2;
+}
+
+.form-control:focus {
+    border-color: var(--turist-blue);
+    box-shadow: 0 0 0 0.2rem rgba(0, 86, 179, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+/* ===== MODAL STYLES ===== */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+}
+
+.modal-header {
+    background-color: var(--light-color);
+    border-bottom: 1px solid #e3e6f0;
+}
+
+/* ===== LOADING SPINNER ===== */
+.spinner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: var(--turist-blue);
+}
+
+/* ===== RESPONSIVE STYLES ===== */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .btn-lg {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+    }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* ===== CUSTOM UTILITIES ===== */
+.text-turist {
+    color: var(--turist-blue) !important;
+}
+
+.bg-turist {
+    background-color: var(--turist-blue) !important;
+}
+
+.border-turist {
+    border-color: var(--turist-blue) !important;
+}
+
+.shadow-sm {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+
+.shadow-lg {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+/* ===== FOOTER STYLES ===== */
+footer {
+    background-color: #f8f9fa !important;
+    border-top: 1px solid #e3e6f0;
+    margin-top: auto;
+}
+
+/* ===== LOGIN PAGE STYLES ===== */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.login-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(50, 50, 93, 0.1);
+    padding: 2rem;
+    max-width: 400px;
+    width: 100%;
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-logo img {
+    max-width: 150px;
+    height: auto;
+}
+
+/* ===== SIDEBAR STYLES (for future use) ===== */
+.sidebar {
+    min-height: calc(100vh - 56px);
+    background-color: white;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.sidebar .nav-link {
+    color: var(--dark-color);
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    border-radius: 5px;
+    margin: 0.25rem 0;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(0, 86, 179, 0.1);
+    color: var(--turist-blue);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--turist-blue);
+    color: white;
+}
+
+/* ===== CHART CONTAINER STYLES ===== */
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin: 20px 0;
+}
+
+/* ===== BADGE STYLES ===== */
+.badge {
+    font-size: 0.75em;
+    padding: 0.35em 0.65em;
+}
+
+/* ===== PROGRESS BAR STYLES ===== */
+.progress {
+    height: 10px;
+    border-radius: 5px;
+}
+
+.progress-bar {
+    border-radius: 5px;
+}
+
+/* ===== TOOLTIP STYLES ===== */
+.tooltip {
+    font-size: 0.875rem;
+}
+
+/* ===== ALERT STYLES ===== */
+.alert {
+    border-radius: 5px;
+    border: none;
+}
+
+.alert-dismissible .btn-close {
+    padding: 0.75rem;
+}

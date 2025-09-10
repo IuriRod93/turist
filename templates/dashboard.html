@@ -1,0 +1,235 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard - Turist{% endblock %}
+{% block extra_css %}
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css" rel="stylesheet">
+    <!-- Chart.js CSS (opcional, para gráficos) -->
+    <style>
+        .dashboard-section-title { font-weight: bold; font-size: 1.2rem; margin-bottom: 1rem; }
+        .card { margin-bottom: 1.5rem; }
+        .fc { background: #fff; border-radius: 10px; box-shadow: 0 0.15rem 1.75rem 0 rgba(58,59,69,0.10); padding: 1rem; }
+    </style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2">Dashboard</h1>
+            <p class="text-muted">Visão geral do seu negócio turístico</p>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total de Passeios</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="total_passeios">{{ total_passeios or 0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-route fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Reservas Ativas</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="reservas_ativas">{{ reservas_ativas or 0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Clientes</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="total_clientes">{{ total_clientes or 0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Receita do Mês</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" data-stat="faturamento_mes">R$ {{ faturamento_mes or 0 }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <span class="dashboard-section-title"><i class="fas fa-calendar-alt"></i> Agenda & Reservas</span>
+                </div>
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <span class="dashboard-section-title"><i class="fas fa-chart-pie"></i> Estatísticas</span>
+                </div>
+                <div class="card-body">
+                    <canvas id="dashboardChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="card shadow">
+                <div class="card-header">
+                    <span class="dashboard-section-title"><i class="fas fa-exclamation-triangle"></i> Alertas</span>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-2">
+                        <i class="fas fa-exclamation-circle"></i> <strong>Atenção:</strong> 3 reservas precisam de confirmação
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> <strong>Info:</strong> Passeio "Cachoeira Grande" está com vagas limitadas
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <span class="dashboard-section-title"><i class="fas fa-bolt"></i> Ações Rápidas</span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="/passeios/novo" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-plus"></i> Novo Passeio
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/reservas/nova" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-calendar-plus"></i> Nova Reserva
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/clientes/novo" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-user-plus"></i> Novo Cliente
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="/relatorios" class="btn btn-warning btn-lg w-100">
+                                <i class="fas fa-chart-line"></i> Ver Relatórios
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <span class="dashboard-section-title"><i class="fas fa-clock"></i> Atividades Recentes</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Atividade</th>
+                                    <th>Data</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Nova reserva para Passeio na Chapada</td>
+                                    <td>15/11/2024</td>
+                                    <td><span class="badge bg-success">Confirmada</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Passeio na Praia adicionado</td>
+                                    <td>14/11/2024</td>
+                                    <td><span class="badge bg-primary">Ativo</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Cliente João Silva cadastrado</td>
+                                    <td>13/11/2024</td>
+                                    <td><span class="badge bg-info">Novo</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // FullCalendar
+            var calendarEl = document.getElementById('calendar');
+            if (calendarEl) {
+                var calendar = new FullCalendar.Calendar(calendarEl, {
+                    initialView: 'dayGridMonth',
+                    locale: 'pt-br',
+                    height: 400,
+                    events: [
+                        // Exemplo de eventos, troque por dados dinâmicos
+                        { title: 'Passeio Chapada', start: '2025-08-15', color: '#28a745' },
+                        { title: 'Reserva João', start: '2025-08-18', color: '#007bff' }
+                    ]
+                });
+                calendar.render();
+            }
+            // Chart.js
+            var ctx = document.getElementById('dashboardChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Passeios', 'Reservas', 'Clientes'],
+                        datasets: [{
+                            data: [24, 156, 89], // Troque por dados dinâmicos
+                            backgroundColor: ['#0056b3', '#28a745', '#17a2b8']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        });
+    </script>
+{% endblock %}

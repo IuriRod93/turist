@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Solicitações de Reserva</h2>
+    <div id="notificacoes-lista"></div>
+    <h3 class="mt-5">Clientes Aceitos</h3>
+    <div id="clientes-lista"></div>
+</div>
+
+<!-- Modal de Notificação -->
+<div class="modal fade" id="modalNotificacao" tabindex="-1" aria-labelledby="modalNotificacaoLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalNotificacaoLabel">Solicitação de Reserva</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body" id="modalNotificacaoBody">
+        <!-- Conteúdo dinâmico -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" id="btnAceitar">Aceitar</button>
+        <button type="button" class="btn btn-danger" id="btnRecusar">Recusar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let notificacoesData = [];
+let notificacaoSelecionada = null;
+
+function atualizarListaNotificacoes() {
+    fetch('/api/v1/notificacoes')
+        .then(response => response.json())
+        .then(data => {
+            notificacoesData = data;
+            const lista = document.getElementById('notificacoes-lista');
+            if (data.length === 0) {
+                lista.innerHTML = '<p>Nenhuma solicitação de reserva encontrada.</p>';
+                return;
+            }
+            lista.innerHTML = data.map((n, idx) => `
+                <div class="alert ${n.lida ? 'alert-secondary' : 'alert-warning'} d-flex justify-content-between align-items-center">
+                    <span>
+                        <b>${n.mensagem}</b><br>
+                        ${n.nome_cliente ? 'Nome: ' + n.nome_cliente + '<br>' : ''}
+                        ${n.email_cliente ? 'E-mail: ' + n.email_cliente + '<br>' : ''}
+                        ${n.check_in ? 'Check-in: ' + new Date(n.check_in).toLocaleString('pt-BR') + '<br>' : ''}
+                        ${n.check_out ? 'Check-out: ' + new Date(n.check_out).toLocaleString('pt-BR') + '<br>' : ''}
+                    </span>
+                    <button class="btn btn-primary btn-sm" onclick="abrirModalNotificacao(${idx})">Ver Detalhes</button>
+                </div>
+            `).join('');
+        });
+}
+
+function atualizarListaClientes() {
+    fetch('/api/v1/reservas/')
+        .then(response => response.json())
+        .then(data => {
+            const clientes = data.filter(r => r.status === 'confirmada');
+            const lista = document.getElementById('clientes-lista');
+            if (clientes.length === 0) {
+                lista.innerHTML = '<p>Nenhum cliente aceito ainda.</p>';
+                return;
+            }
+            lista.innerHTML = `<table class='table table-bordered'><thead><tr><th>Nome</th><th>Email</th><th>Check-in</th><th>Check-out</th></tr></thead><tbody>` +
+                clientes.map(c => `
+                    <tr>
+                        <td>${c.nome_cliente}</td>
+                        <td>${c.email_cliente}</td>
+                        <td>${c.check_in ? new Date(c.check_in).toLocaleString('pt-BR') : '-'}</td>
+                        <td>${c.check_out ? new Date(c.check_out).toLocaleString('pt-BR') : '-'}</td>
+                    </tr>
+                `).join('') + '</tbody></table>';
+        });
+}
+
+function abrirModalNotificacao(idx) {
+    notificacaoSelecionada = notificacoesData[idx];
+    const n = notificacaoSelecionada;
+    document.getElementById('modalNotificacaoBody').innerHTML = `
+        <p><b>${n.mensagem}</b></p>
+        <p>Nome: ${n.nome_cliente || '-'}<br>
+        E-mail: ${n.email_cliente || '-'}<br>
+        Check-in: ${n.check_in ? new Date(n.check_in).toLocaleString('pt-BR') : '-'}<br>
+        Check-out: ${n.check_out ? new Date(n.check_out).toLocaleString('pt-BR') : '-'}</p>
+    `;
+    var modal = new bootstrap.Modal(document.getElementById('modalNotificacao'));
+    modal.show();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    atualizarListaNotificacoes();
+    atualizarListaClientes();
+    document.getElementById('btnAceitar').onclick = function() {
+        if (!notificacaoSelecionada) return;
+        fetch(`/api/v1/reservas/aceitar/${notificacaoSelecionada.reserva_id}`, {method: 'POST'})
+            .then(() => {
+                atualizarListaNotificacoes();
+                atualizarListaClientes();
+                var modal = bootstrap.Modal.getInstance(document.getElementById('modalNotificacao'));
+                modal.hide();
+            });
+    };
+    document.getElementById('btnRecusar').onclick = function() {
+        if (!notificacaoSelecionada) return;
+        fetch(`/api/v1/reservas/recusar/${notificacaoSelecionada.reserva_id}`, {method: 'POST'})
+            .then(() => {
+                atualizarListaNotificacoes();
+                atualizarListaClientes();
+                var modal = bootstrap.Modal.getInstance(document.getElementById('modalNotificacao'));
+                modal.hide();
+            });
+    };
+});
+</script>
+{% endblock %}

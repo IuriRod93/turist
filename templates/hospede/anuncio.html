@@ -1,0 +1,162 @@
+{% extends "hospede/base_cliente.html" %}
+{% block title %}Anúncios de Hospedagem{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Criar Anúncio de Hospedagem</h2>
+    <form id="formAnuncioHospedagem">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="quarto" class="form-label">Quarto/Hospedagem</label>
+                <input type="text" class="form-control" id="quarto" name="quarto" required>
+            </div>
+            <div class="col-md-3">
+                <label for="valor" class="form-label">Valor da Diária (R$)</label>
+                <input type="number" class="form-control" id="valor" name="valor" required min="0" step="0.01">
+            </div>
+            <div class="col-md-3">
+                <label for="descricao" class="form-label">Descrição</label>
+                <input type="text" class="form-control" id="descricao" name="descricao" required>
+            </div>
+            <div class="col-md-3">
+                <label for="localidade" class="form-label">Localidade</label>
+                <input type="text" class="form-control" id="localidade" name="localidade" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-3">
+                <label for="titulo" class="form-label">Título (opcional)</label>
+                <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Ex: Suíte Master com Vista">
+            </div>
+            <div class="col-md-3">
+                <label for="nota" class="form-label">Nota (0 a 10)</label>
+                <input type="number" class="form-control" id="nota" name="nota" min="0" max="10" step="0.1">
+            </div>
+            <div class="col-md-6">
+                <label for="link_contato" class="form-label">Link de Contato (WhatsApp/URL)</label>
+                <input type="url" class="form-control" id="link_contato" name="link_contato" placeholder="https://wa.me/55...">
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label for="detalhes" class="form-label">Detalhes Adicionais</label>
+                <textarea class="form-control" id="detalhes" name="detalhes" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label class="form-label d-block">Benefícios</label>
+                <div class="d-flex flex-wrap align-items-center">
+                    {% set opcoes_beneficios = [
+                        'Café da manhã','Wi-Fi','Estacionamento','Piscina','Academia',
+                        'Ar-condicionado','Pet friendly','Acessibilidade','Serviço de quarto'
+                    ] %}
+                    {% for b in opcoes_beneficios %}
+                        <input type="checkbox" class="btn-check" id="benef_{{ loop.index }}" autocomplete="off" value="{{ b }}" name="beneficios[]">
+                        <label class="btn btn-outline-secondary btn-sm rounded-pill me-2 mb-2" for="benef_{{ loop.index }}">{{ b }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-3">Criar Anúncio</button>
+    </form>
+
+    <div id="mensagemAnuncioHospedagem" class="mt-2"></div>
+
+    <hr class="my-4">
+    <h3 class="mt-5">Anúncios de Hospedagem Cadastrados</h3>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Quarto</th>
+                    <th>Valor</th>
+                    <th>Descrição</th>
+                    <th>Localidade</th>
+                    <th>Nota</th>
+                    <th>Benefícios</th>
+                    <th>Detalhes</th>
+                    <th>Link Contato</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyAnunciosHospedagem">
+                <!-- Conteúdo dinâmico -->
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+async function carregarAnunciosHospedagem() {
+    const tbody = document.getElementById('tbodyAnunciosHospedagem');
+    tbody.innerHTML = '<tr><td colspan="10">Carregando...</td></tr>';
+    try {
+        const resp = await fetch('/api/v1/anuncios/hospedagens');
+        if (!resp.ok) throw new Error('Erro ao buscar anúncios');
+        const anuncios = await resp.json();
+        if (!Array.isArray(anuncios) || anuncios.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10">Nenhum anúncio cadastrado.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = '';
+        anuncios.forEach(anuncio => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${anuncio.id || ''}</td>
+                    <td>${anuncio.titulo || ''}</td>
+                    <td>${anuncio.quarto || ''}</td>
+                    <td>${anuncio.valor || ''}</td>
+                    <td>${anuncio.descricao || ''}</td>
+                    <td>${anuncio.localidade || ''}</td>
+                    <td>${anuncio.nota || ''}</td>
+                    <td>${Array.isArray(anuncio.beneficios) ? anuncio.beneficios.join(', ') : (anuncio.beneficios || '')}</td>
+                    <td>${anuncio.detalhes || ''}</td>
+                    <td>${anuncio.link_contato ? `<a href="${anuncio.link_contato}" target="_blank">Contato</a>` : ''}</td>
+                </tr>
+            `;
+        });
+    } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="10">Erro ao carregar anúncios.</td></tr>';
+        console.error(err);
+    }
+}
+
+// Chama ao carregar a página
+carregarAnunciosHospedagem();
+
+document.getElementById('formAnuncioHospedagem').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const get = id => document.getElementById(id).value;
+    const checked = Array.from(document.querySelectorAll('input[name="beneficios[]"]:checked')).map(el => el.value);
+    const formData = new FormData();
+    formData.append('quarto', get('quarto'));
+    formData.append('titulo', get('titulo') || '-');
+    formData.append('valor', get('valor'));
+    formData.append('descricao', get('descricao'));
+    formData.append('localidade', get('localidade'));
+    formData.append('detalhes', get('detalhes') || '-');
+    formData.append('nota', get('nota') ? get('nota') : '');
+    checked.forEach(b => formData.append('beneficios', b));
+    formData.append('link_contato', get('link_contato') || '');
+    formData.append('tipos', 'hospedagem');
+    try {
+        const resp = await fetch('/api/v1/anuncios/', {
+            method: 'POST',
+            body: formData
+        });
+        if (resp.ok) {
+            document.getElementById('formAnuncioHospedagem').reset();
+            document.getElementById('mensagemAnuncioHospedagem').innerHTML = '<div class="alert alert-success">Anúncio criado com sucesso!</div>';
+            carregarAnunciosHospedagem();
+        } else {
+            const txt = await resp.text();
+            console.error('Erro API criar anúncio:', resp.status, txt);
+            document.getElementById('mensagemAnuncioHospedagem').innerHTML = '<div class="alert alert-danger">Falha ao criar anúncio.</div>';
+        }
+    } catch (error) {
+        console.error('Exceção ao criar anúncio:', error);
+        document.getElementById('mensagemAnuncioHospedagem').innerHTML = '<div class="alert alert-danger">Erro inesperado ao criar anúncio.</div>';
+    }
+});
+</script>
+{% endblock %}

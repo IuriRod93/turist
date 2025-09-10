@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block navbar_passeios %}{% endblock %}
+{% block title %}Novo Quarto{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Novo Quarto</h2>
+    <form>
+        <div class="mb-3">
+            <label for="numero" class="form-label">Número do Quarto</label>
+            <input type="text" class="form-control" id="numero" name="numero" required>
+        </div>
+        <div class="mb-3">
+            <label for="tipo" class="form-label">Tipo</label>
+            <input type="text" class="form-control" id="tipo" name="tipo" required>
+        </div>
+        <div class="mb-3">
+            <label for="preco" class="form-label">Preço por Noite</label>
+            <input type="number" class="form-control" id="preco" name="preco" required>
+        </div>
+        <button type="submit" class="btn btn-success">Salvar Quarto</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "cliente/base_cliente.html" %}
+{% block title %}Hospedagens - Turist{% endblock %}
+{% block content %}
+<style>
+.hero-hospedagem {
+    background: linear-gradient(90deg, #1976d2 60%, #ffd600 100%);
+    color: #fff;
+    padding: 2.5rem 0 1.5rem 0;
+    margin-bottom: 2rem;
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.dashboard-cards {
+    margin-top: 2.5rem;
+}
+/* Card visual igual ao home.html */
+.card.h-100 {
+    border-radius: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    border: none;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+}
+.card-img-top {
+    border-radius: 18px 18px 0 0;
+    height: 220px;
+    object-fit: cover;
+}
+.card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+.card-text {
+    font-size: 0.98rem;
+}
+.btn {
+    font-size: 0.97rem;
+    border-radius: 8px;
+}
+</style>
+<div class="hero-hospedagem text-center">
+    <h1>Hospedagens</h1>
+    <p class="lead">Encontre hotéis, pousadas e acomodações para sua viagem!</p>
+    <!-- Busca removida, exibe todos os anúncios de hospedagem diretamente -->
+</div>
+<div class="container dashboard-cards">
+<!-- Modal Oferta universal para todos os cards -->
+<div class="modal fade" id="modalOferta" tabindex="-1" aria-labelledby="modalOfertaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalOfertaLabel">Oferta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <!-- Swiper para imagens -->
+                            <div id="swiperOferta" class="swiper mb-3 rounded shadow-sm" style="background:#f8f9fa;">
+                                <div class="swiper-wrapper">
+                                    <!-- Slides inseridos via JS -->
+                                </div>
+                                <div class="swiper-pagination"></div>
+                                <div class="swiper-button-next"></div>
+                                <div class="swiper-button-prev"></div>
+                            </div>
+                            <h4 id="ofertaTitulo" class="mb-2"></h4>
+                            <div class="mb-1"><span class="badge bg-info" id="ofertaTipo"></span></div>
+                            <div id="ofertaLocal" class="mb-1"></div>
+                            <div id="ofertaBeneficios" class="mb-2"></div>
+                            <p id="ofertaDesc" class="mb-2"></p>
+                            <div class="mt-2"><span id="ofertaValor" class="fw-bold fs-5 text-primary"></span></div>
+                            <div class="mb-2"><span id="ofertaAutor" class="text-muted"></span></div>
+                        </div>
+                        <div class="col-md-6">
+                            <form id="formReservaOferta" class="w-100 p-3 border rounded bg-light">
+                                <input type="hidden" id="reservaAnuncioId" name="anuncio_id">
+                                <div class="mb-3">
+                                    <label for="nomeCliente" class="form-label">Nome</label>
+                                    <input type="text" class="form-control" id="nomeCliente" name="nome" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contatoCliente" class="form-label">Número de Contato</label>
+                                    <input type="text" class="form-control" id="contatoCliente" name="contato" required placeholder="(99) 99999-9999">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dataCheckIn" class="form-label">Check-in</label>
+                                    <input type="date" class="form-control" id="dataCheckIn" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dataCheckOut" class="form-label">Check-out</label>
+                                    <input type="date" class="form-control" id="dataCheckOut" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="observacoesReserva" class="form-label">Observações</label>
+                                    <textarea class="form-control" id="observacoesReserva" rows="2" placeholder="Informações adicionais sobre a reserva..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Reservar</button>
+                                <div id="msgReservaOferta" class="mt-2"></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" id="hospedagemCards"></div>
+</div>
+<script src="/static/js/cards_unificados.js"></script>
+<script>
+// ...existing code...
+    // Exibir todos os cards de hospedagem sem filtro
+    async function carregarHospedagemCards() {
+        const container = document.getElementById('hospedagemCards');
+        container.innerHTML = '';
+        let urlTodos = '/api/v1/anuncios/todos';
+        let urlHospedagem = '/api/v1/anuncios';
+        try {
+            const [respTodos, respHospedagem] = await Promise.all([
+                fetch(urlTodos),
+                fetch(urlHospedagem)
+            ]);
+            let dataTodos = respTodos.ok ? await respTodos.json() : {};
+            let anunciosHospedagemTodos = dataTodos.hospedagem || [];
+            let anunciosHospedagem = respHospedagem.ok ? await respHospedagem.json() : [];
+            // Unifica hospedagem dos dois endpoints, evitando duplicados por id
+            let hospedagemUnificada = [...anunciosHospedagemTodos];
+            anunciosHospedagem.forEach(a => {
+                if (!hospedagemUnificada.some(h => h.id === a.id)) {
+                    hospedagemUnificada.push(a);
+                }
+            });
+            window.anuncios = hospedagemUnificada;
+            let html = '';
+            if (hospedagemUnificada.length) {
+                html += hospedagemUnificada.map(a => window.cardHospedagem(a)).join('');
+            } else {
+                html = '<div class="alert alert-info">Nenhuma hospedagem cadastrada.</div>';
+            }
+            container.innerHTML = html;
+        } catch(e) {
+            container.innerHTML = '<div class="alert alert-info">Nenhuma hospedagem cadastrada.</div>';
+        }
+    }
+    window.addEventListener('DOMContentLoaded', carregarHospedagemCards);
+    </script>
+</script>
+{% endblock %}

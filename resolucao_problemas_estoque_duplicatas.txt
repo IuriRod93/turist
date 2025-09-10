@@ -1,0 +1,94 @@
+# Solução detalhada para os problemas de estoque e duplicatas
+
+## 1. Atualização de Estoque via Movimentação (Batch)
+
+### Objetivo
+A partir do cadastro de movimentação de estoque, atualizar a posição do estoque:
+- Incluir produto caso não exista no estoque.
+- Atualizar saldo do produto existente.
+- Excluir produto caso saldo fique zerado após movimentação.
+
+### Estrutura dos Arquivos
+- **estoque.txt**: posição atual do estoque
+  - Formato: `COD_PRODUTO;SALDO`
+- **movimentacao.txt**: movimentações a serem processadas
+  - Formato: `COD_PROD;ENTRADA_SAIDA;QUANTIDADE`
+    - ENTRADA_SAIDA: 'E' para entrada, 'S' para saída
+
+### Passos do Programa
+1. Ler o arquivo de estoque e montar um dicionário: `{COD_PRODUTO: SALDO}`
+2. Ler o arquivo de movimentação linha a linha:
+   - Se ENTRADA_SAIDA = 'E', somar QUANTIDADE ao saldo do produto.
+   - Se ENTRADA_SAIDA = 'S', subtrair QUANTIDADE do saldo do produto.
+   - Se o produto não existir no estoque e for entrada, criar com saldo inicial igual à QUANTIDADE.
+   - Se o saldo do produto ficar 0 após a movimentação, remover do estoque.
+3. Ao final, salvar o novo estoque em `estoque_atualizado.txt`.
+
+### Exemplo de Lógica (pseudo-código)
+```
+estoque = ler_arquivo('estoque.txt')  # dicionário {cod: saldo}
+for mov in ler_arquivo('movimentacao.txt'):
+    cod, tipo, qtd = mov
+    if tipo == 'E':
+        if cod in estoque:
+            estoque[cod] += qtd
+        else:
+            estoque[cod] = qtd
+    elif tipo == 'S':
+        if cod in estoque:
+            estoque[cod] -= qtd
+            if estoque[cod] <= 0:
+                del estoque[cod]
+        else:
+            # saída de produto inexistente: ignorar ou logar erro
+salvar_arquivo('estoque_atualizado.txt', estoque)
+```
+
+---
+
+## 2. Relatório de Duplicatas em Aberto por Cliente
+
+### Objetivo
+Emitir relatório de duplicatas em aberto, ordenadas por código de cliente, com subtotais por cliente e total geral.
+
+### Estrutura dos Arquivos
+- **duplicatas.txt**: lista de duplicatas
+  - Formato: `NUM_DUPLICATA;COD_CLIENTE;DATA_VECTO;DATA_BAIXA;VALOR_DUPLICATA`
+- **clientes.txt**: cadastro de clientes
+  - Formato: `COD_CLIENTE;NOME_CLIENTE`
+
+### Passos do Programa
+1. Ler os arquivos de duplicatas e clientes.
+2. Filtrar duplicatas em aberto (DATA_BAIXA vazia).
+3. Ordenar duplicatas por COD_CLIENTE.
+4. Para cada cliente:
+   - Listar duplicatas em aberto.
+   - Calcular subtotal do cliente.
+5. Calcular total geral.
+6. Emitir relatório no formato desejado (ex: `relatorio_duplicatas.txt`).
+
+### Exemplo de Lógica (pseudo-código)
+```
+clientes = ler_arquivo('clientes.txt')  # {cod: nome}
+duplicatas = ler_arquivo('duplicatas.txt')
+relatorio = []
+total_geral = 0
+for cod_cliente in clientes_ordenados:
+    subtotal = 0
+    for dup in duplicatas:
+        if dup['COD_CLIENTE'] == cod_cliente and not dup['DATA_BAIXA']:
+            relatorio.append(dup)
+            subtotal += dup['VALOR_DUPLICATA']
+    if subtotal > 0:
+        relatorio.append(f'Subtotal cliente {cod_cliente}: {subtotal}')
+        total_geral += subtotal
+relatorio.append(f'Total geral: {total_geral}')
+salvar_arquivo('relatorio_duplicatas.txt', relatorio)
+```
+
+---
+
+## Observações
+- Os arquivos de entrada devem estar no formato texto, separados por ponto e vírgula.
+- O programa pode ser implementado em Python, shell script, ou outra linguagem de sua preferência.
+- Para dúvidas ou exemplos de código, solicite o script na linguagem desejada.

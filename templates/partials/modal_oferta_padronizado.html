@@ -1,0 +1,61 @@
+<!-- Modal de Oferta Padronizado para todos os tipos de anúncio -->
+<div class="modal fade" id="modalOferta" tabindex="-1" aria-labelledby="modalOfertaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ofertaTitulo">Título do Anúncio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <!-- Swiper para imagens -->
+            <div id="swiperOferta" class="swiper rounded shadow-sm border" style="min-height:260px;background:#f8f9fa;">
+              <div class="swiper-wrapper"></div>
+              <div class="swiper-pagination"></div>
+              <div class="swiper-button-next"></div>
+              <div class="swiper-button-prev"></div>
+            </div>
+            <div class="mt-3">
+              <div class="mb-1"><span id="ofertaTipo" class="badge bg-info"></span></div>
+              <div class="mb-1" id="ofertaLocal"></div>
+              <div class="mb-1" id="ofertaValor" style="font-size:1.3em;font-weight:600;"></div>
+              <div class="mb-1" id="ofertaAutor"></div>
+              <div class="mb-1" id="ofertaBeneficios"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-2" id="ofertaDesc" style="font-size:1.05em;"></div>
+            <div class="p-3 bg-light rounded border mt-2">
+              <h6 class="mb-3 text-primary"><i class="fas fa-calendar-check"></i> Reservar</h6>
+              <input type="hidden" id="reservaAnuncioId">
+              <div class="mb-2">
+                <input type="text" class="form-control" id="nomeCliente" placeholder="Seu nome">
+              </div>
+              <div class="mb-2">
+                <input type="text" class="form-control" id="contatoCliente" placeholder="Seu contato (WhatsApp)">
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label for="checkinCliente" class="form-label">Check-in</label>
+                  <input type="date" class="form-control" id="checkinCliente">
+                </div>
+                <div class="col-6">
+                  <label for="checkoutCliente" class="form-label">Check-out</label>
+                  <input type="date" class="form-control" id="checkoutCliente">
+                </div>
+              </div>
+              <div class="mb-2 mt-2">
+                <textarea class="form-control" id="observacoesCliente" rows="2" placeholder="Informações adicionais sobre a reserva..."></textarea>
+              </div>
+              <div class="mb-2">
+                <button type="button" class="btn btn-success w-100" id="btnReservarOferta">Reservar</button>
+              </div>
+              <div id="msgReservaOferta" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

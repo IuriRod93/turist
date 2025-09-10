@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turist - Bem-vindo!</title>
+    <link rel="stylesheet" href="/static/css/home.css">
+</head>
+<body>
+    <div class="container">
+        <div class="logo-turist" style="margin-top: 20px; margin-bottom: 10px;">
+            <img src="/static/images/turist.jpeg" alt="Logo Turist">
+        </div>
+        <h1>Bem-vindo ao Turist!</h1>
+        <p>Descubra, reserve e aproveite experiências incríveis.<br>Faça login ou registre-se para começar sua jornada.</p>
+        <div style="margin-top: 30px;">
+            <a href="/login_select" class="btn btn-primary" style="margin-right: 18px;">Login</a>
+            <a href="/register_select" class="btn btn-success">Registrar</a>
+        </div>
+    </div>
+    <div class="container mt-5">
+        <h2 class="mb-3">Eventos, Passeios e Viagens em Destaque</h2>
+        <div id="anunciosEventosPublicos"></div>
+    </div>
+    <script src="/static/js/home.js"></script>
+    <script src="/static/js/anuncios_eventos_publicos.js"></script>
+</body>
+</html>

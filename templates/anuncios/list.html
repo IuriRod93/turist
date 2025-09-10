@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Anúncios{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Anúncios</h1>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Preço</th>
+                            <th>Local</th>
+                            <th>Data</th>
+                            <th>Publicado por</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="anunciosTableBody">
+                        {% for anuncio in anuncios %}
+                        <tr>
+                            <td>
+                                <img src="{{ anuncio.get_primary_image() }}" alt="{{ anuncio.titulo }}" class="img-thumbnail" style="max-width: 100px;">
+                            </td>
+                            <td>{{ anuncio.titulo }}</td>
+                            <td>{{ anuncio.tipos[0] if anuncio.tipos else "" }}</td>
+                            <td>R$ {{ "%.2f"|format(anuncio.preco) }}</td>
+                            <td>{{ anuncio.local }}</td>
+                            <td>{{ anuncio.data_evento.strftime('%d/%m/%Y') if anuncio.data_evento else "" }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ anuncio.guia.get_profile_picture_path() }}" 
+                                         class="rounded-circle me-2" 
+                                         width="32" 
+                                         height="32" 
+                                         alt="Foto do usuário">
+                                    <span>{{ anuncio.guia.full_name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="/anuncios/{{ anuncio.id }}" class="btn btn-sm btn-primary">Ver</a>
+                                {% if anuncio.guia_id == request.session.user.id %}
+                                <a href="/anuncios/edit/{{ anuncio.id }}" class="btn btn-sm btn-warning">Editar</a>
+                                <button class="btn btn-sm btn-danger delete-anuncio" data-id="{{ anuncio.id }}">Excluir</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

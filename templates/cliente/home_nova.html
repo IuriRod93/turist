@@ -1,0 +1,380 @@
+{% extends "cliente/base_cliente.html" %}
+{% block title %}Turist - Encontre Serviços de Turismo{% endblock %}
+
+{% block content %}
+<style>
+.hero-trivago {
+    background: linear-gradient(90deg, #1976d2 60%, #ffd600 100%);
+    color: #fff;
+    padding: 3.5rem 0 2.5rem 0;
+    margin-bottom: 2.5rem;
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.hero-trivago .logo {
+    max-width: 120px;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+}
+.hero-trivago h1 {
+    font-size: 2.7rem;
+    font-weight: 700;
+    margin-top: 1.2rem;
+}
+.hero-trivago p.lead {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+.hero-trivago .form-busca {
+    max-width: 700px;
+    margin: 0 auto;
+}
+.hero-trivago .form-control, .hero-trivago .form-select {
+    font-size: 1.15rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.hero-trivago .btn-busca {
+    font-size: 1.15rem;
+    border-radius: 10px;
+    font-weight: 600;
+    background: #ffd600;
+    color: #222;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.dashboard-cards {
+    margin-top: -2.5rem;
+}
+.cidade-card {
+    height: 180px;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+.cidade-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+.cidade-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.7);
+    transition: all 0.3s ease;
+}
+.cidade-card:hover img {
+    filter: brightness(0.9);
+    transform: scale(1.05);
+}
+.cidade-card-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 15px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+    color: white;
+}
+.cidade-card-overlay h4 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+.cidade-card-overlay p {
+    margin: 5px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+.destinos-section {
+    padding: 40px 0;
+    background-color: #f8f9fa;
+    border-radius: 24px;
+    margin-top: 40px;
+    margin-bottom: 30px;
+}
+.destinos-section h2 {
+    font-weight: 700;
+    color: #1976d2;
+    margin-bottom: 25px;
+}
+</style>
+
+<div class="hero-trivago text-center">
+    <img src="/static/images/turist.jpeg" alt="Turist" class="logo">
+    <h1>Encontre o melhor do turismo em um só lugar</h1>
+    <p class="lead">Compare hospedagens, passeios, frotistas e guias/agências. Reserve fácil, rápido e seguro!</p>
+    <form class="row justify-content-center form-busca" id="formBuscaServicos" autocomplete="off">
+        <div class="col-md-6 col-lg-5 mb-2">
+            <input type="text" class="form-control" placeholder="Buscar hotéis, passeios, frotistas, guias..." id="inputBusca">
+        </div>
+        <div class="col-md-4 col-lg-3 mb-2">
+            <select class="form-select" id="selectCategoria">
+                <option value="">Todos os serviços</option>
+                <option value="hospedagem">Hospedagens</option>
+                <option value="guia">Guias & Passeios</option>
+                <option value="frotista">Frotistas</option>
+            </select>
+        </div>
+        <div class="col-md-2 col-lg-2 mb-2">
+            <button type="submit" class="btn btn-busca w-100">Buscar</button>
+        </div>
+    </form>
+</div>
+
+<div class="container dashboard-cards">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0 text-primary fw-bold">Serviços Disponíveis</h3>
+    </div>
+    
+    <!-- Cards de serviços -->
+    <div class="row" id="cardContainer">
+        <div class="col-12 text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando anúncios...</p>
+        </div>
+    </div>
+    
+    <!-- Seção de Destinos Populares -->
+    <div class="destinos-section">
+        <div class="container">
+            <h2 class="text-center mb-4"><i class="fas fa-map-marker-alt me-2"></i> Destinos Populares</h2>
+            <div class="row" id="destinos-container">
+                <div class="col-12 text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Carregando destinos populares...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para detalhes do anúncio -->
+<div class="modal fade" id="modalOferta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ofertaTitulo">Detalhes da Oferta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <!-- Swiper -->
+                        <div id="swiperOferta" class="swiper mb-3">
+                            <div class="swiper-wrapper">
+                                <!-- Slides serão inseridos aqui -->
+                            </div>
+                            <div class="swiper-pagination"></div>
+                            <div class="swiper-button-next"></div>
+                            <div class="swiper-button-prev"></div>
+                        </div>
+                        
+                        <h6 class="mb-3 d-flex align-items-center">
+                            <span id="ofertaTipo" class="badge bg-info me-2">Tipo</span>
+                            <span id="ofertaLocal" class="text-muted small"></span>
+                        </h6>
+                        <p id="ofertaDesc" class="mb-3"></p>
+                        <div class="mb-3">
+                            <h6 class="mb-2">Benefícios:</h6>
+                            <div id="ofertaBeneficios"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="mb-3">Faça sua reserva</h5>
+                                <div class="mb-3">
+                                    <p class="m-0">Valor:</p>
+                                    <h3 class="trivago-preco" id="ofertaValor">R$ 0,00</h3>
+                                </div>
+                                <p class="mb-3">Anunciante: <span id="ofertaAutor">-</span></p>
+                                
+                                <form id="formReservaOferta">
+                                    <input type="hidden" id="reservaAnuncioId">
+                                    <div class="mb-3">
+                                        <label for="nomeCliente" class="form-label">Seu Nome</label>
+                                        <input type="text" class="form-control" id="nomeCliente" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contatoCliente" class="form-label">Contato (telefone ou email)</label>
+                                        <input type="text" class="form-control" id="contatoCliente" required>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success">Reservar</button>
+                                    </div>
+                                    <div id="msgReservaOferta"></div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/cards_unificados.js"></script>
+<script>
+async function carregarHomeCards(filtro = '', categoria = '') {
+    const container = document.getElementById('cardContainer');
+    container.innerHTML = `
+        <div class="col-12 text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando anúncios...</p>
+        </div>
+    `;
+    
+    try {
+        const url = `/api/v1/anuncios?filtro=${encodeURIComponent(filtro)}&categoria=${encodeURIComponent(categoria)}`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        window.anuncios = data;
+        
+        if (data.length === 0) {
+            container.innerHTML = '<div class="col-12"><div class="alert alert-info">Nenhum anúncio encontrado para os filtros selecionados.</div></div>';
+            return;
+        }
+        
+        let html = '';
+        data.forEach(a => {
+            if (a.tipo === 'hospedagem' || a.tipo === 'hotel') {
+                html += cardHospedagem(a);
+            } else if (a.tipo === 'guia' || a.tipo === 'agencia') {
+                html += cardGuia(a);
+            } else if (a.tipo === 'frotista') {
+                html += cardFrotista(a);
+            }
+        });
+        
+        container.innerHTML = html;
+    } catch(e) {
+        container.innerHTML = '<div class="col-12"><div class="alert alert-info">Nenhum anúncio cadastrado ou erro ao carregar dados.</div></div>';
+        console.error("Erro ao carregar anúncios:", e);
+    }
+    
+    // Após carregar os anúncios, carrega também os destinos populares
+    carregarDestinosPopulares();
+}
+
+async function carregarDestinosPopulares() {
+    const container = document.getElementById('destinos-container');
+    
+    try {
+        const url = `/api/v1/anuncios/destaques-cidades`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        
+        if (data.length === 0) {
+            container.innerHTML = '<div class="col-12"><div class="alert alert-info">Nenhum destino popular encontrado.</div></div>';
+            return;
+        }
+        
+        let html = '';
+        data.forEach(cidade => {
+            html += `
+            <div class="col-md-4 col-lg-3 mb-4">
+                <a href="#" onclick="event.preventDefault(); filtrarPorCidade('${cidade.cidade}')" class="text-decoration-none">
+                    <div class="cidade-card">
+                        <img src="${cidade.imagem || '/static/images/cidade-default.jpg'}" alt="${cidade.cidade}">
+                        <div class="cidade-card-overlay">
+                            <h4>${cidade.cidade}</h4>
+                            <p>${cidade.total} anúncios disponíveis</p>
+                        </div>
+                    </div>
+                </a>
+            </div>`;
+        });
+        
+        container.innerHTML = html;
+    } catch(e) {
+        container.innerHTML = '<div class="col-12"><div class="alert alert-warning">Erro ao carregar destinos populares.</div></div>';
+        console.error("Erro ao carregar destinos:", e);
+    }
+}
+
+function filtrarPorCidade(cidade) {
+    document.getElementById('inputBusca').value = cidade;
+    carregarHomeCards(cidade);
+    
+    // Rola a página suavemente para a seção de resultados
+    document.getElementById('cardContainer').scrollIntoView({behavior: 'smooth'});
+}
+
+window.addEventListener('DOMContentLoaded', () => carregarHomeCards());
+
+document.getElementById('formBuscaServicos').addEventListener('submit', function(e){
+    e.preventDefault();
+    const filtro = document.getElementById('inputBusca').value.trim();
+    const categoria = document.getElementById('selectCategoria').value;
+    carregarHomeCards(filtro, categoria);
+});
+
+document.getElementById('formReservaOferta').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const anuncioId = document.getElementById('reservaAnuncioId').value;
+    const nomeCliente = document.getElementById('nomeCliente').value;
+    const contatoCliente = document.getElementById('contatoCliente').value;
+    const ofertaTitulo = document.getElementById('ofertaTitulo').textContent;
+    const ofertaTipo = document.getElementById('ofertaTipo').textContent;
+    
+    try {
+        const resp = await fetch('/api/v1/interacoes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                nome_cliente: nomeCliente,
+                contato_cliente: contatoCliente,
+                anuncio_id: anuncioId,
+                anuncio_titulo: ofertaTitulo,
+                tipo_anuncio: ofertaTipo || 'Anúncio'
+            })
+        });
+        const msgEl = document.getElementById('msgReservaOferta');
+        if (resp.ok) {
+            msgEl.innerHTML = '<div class="alert alert-success mt-2">Reserva realizada com sucesso!</div>';
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('contatoCliente').value = '';
+        } else {
+            msgEl.innerHTML = '<div class="alert alert-danger mt-2">Erro ao realizar reserva.</div>';
+        }
+    } catch(e) {
+        document.getElementById('msgReservaOferta').innerHTML = '<div class="alert alert-danger mt-2">Erro ao enviar reserva.</div>';
+    }
+});
+
+// Quando o modal é mostrado, inicializa o Swiper
+document.getElementById('modalOferta').addEventListener('shown.bs.modal', function () {
+    if (window.Swiper) {
+        setTimeout(() => {
+            new Swiper('#swiperOferta', {
+                slidesPerView: 1,
+                spaceBetween: 30,
+                loop: true,
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+            });
+        }, 300);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block navbar %}
+  {% include "admin/navbar.html" %}
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h2 style="margin-top:80px;">Logs do Sistema</h2>
+  <form class="row g-3 mb-3" id="filtros-form" onsubmit="event.preventDefault(); carregarLogs(1);">
+    <div class="col-md-3">
+      <input type="text" class="form-control" id="filtro-usuario" placeholder="Usuário (nome, e-mail)">
+    </div>
+    <div class="col-md-2">
+      <input type="text" class="form-control" id="filtro-acao" placeholder="Ação">
+    </div>
+    <div class="col-md-2">
+      <input type="date" class="form-control" id="filtro-data">
+    </div>
+    <div class="col-md-2">
+      <input type="text" class="form-control" id="filtro-ip" placeholder="IP">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+      <button type="button" class="btn btn-success ms-2" onclick="exportarCSV()">Exportar CSV</button>
+    </div>
+  </form>
+  <table class="table table-striped mt-3" id="logs-table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Usuário</th>
+        <th>E-mail</th>
+        <th>Ação</th>
+        <th>Detalhes</th>
+        <th>IP</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Logs serão inseridos aqui via JS -->
+    </tbody>
+  </table>
+  <nav>
+    <ul class="pagination" id="paginacao"></ul>
+  </nav>
+</div>
+<script>
+let todosLogs = [];
+let paginaAtual = 1;
+let porPagina = 20;
+
+function filtrarLogs(logs) {
+  const usuario = document.getElementById('filtro-usuario').value.toLowerCase();
+  const acao = document.getElementById('filtro-acao').value.toLowerCase();
+  const data = document.getElementById('filtro-data').value;
+  const ip = document.getElementById('filtro-ip').value.toLowerCase();
+  return logs.filter(log => {
+    let usuarioNome = log.usuario?.full_name?.toLowerCase() || '';
+    let usuarioEmail = log.usuario?.email?.toLowerCase() || '';
+    let matchUsuario = !usuario || usuarioNome.includes(usuario) || usuarioEmail.includes(usuario);
+    let matchAcao = !acao || (log.acao || '').toLowerCase().includes(acao);
+    let matchData = !data || (log.data && log.data.startsWith(data));
+    let matchIp = !ip || (log.ip || '').toLowerCase().includes(ip);
+    return matchUsuario && matchAcao && matchData && matchIp;
+  });
+}
+
+function renderizarTabela(logs, pagina) {
+  const tbody = document.querySelector('#logs-table tbody');
+  tbody.innerHTML = '';
+  const inicio = (pagina-1)*porPagina;
+  const fim = inicio+porPagina;
+  const paginaLogs = logs.slice(inicio, fim);
+  for (const log of paginaLogs) {
+    const usuario = log.usuario?.full_name || '-';
+    const email = log.usuario?.email || '-';
+    tbody.innerHTML += `<tr>
+      <td>${log.data ? new Date(log.data).toLocaleString() : '-'}</td>
+      <td>${usuario}</td>
+      <td>${email}</td>
+      <td>${log.acao || '-'}</td>
+      <td>${log.detalhes || '-'}</td>
+      <td>${log.ip || '-'}</td>
+    </tr>`;
+  }
+}
+
+function renderizarPaginacao(total, pagina) {
+  const paginacao = document.getElementById('paginacao');
+  paginacao.innerHTML = '';
+  const totalPaginas = Math.ceil(total/porPagina);
+  for (let i=1; i<=totalPaginas; i++) {
+    paginacao.innerHTML += `<li class="page-item${i===pagina?' active':''}"><a class="page-link" href="#" onclick="carregarLogs(${i});return false;">${i}</a></li>`;
+  }
+}
+
+async function carregarLogs(pagina=1) {
+  const resp = await fetch('/api/v1/admin/logs');
+  if (!resp.ok) return;
+  todosLogs = await resp.json();
+  const filtrados = filtrarLogs(todosLogs);
+  paginaAtual = pagina;
+  renderizarTabela(filtrados, paginaAtual);
+  renderizarPaginacao(filtrados.length, paginaAtual);
+}
+
+function exportarCSV() {
+  const filtrados = filtrarLogs(todosLogs);
+  let csv = 'Data,Usuário,E-mail,Ação,Detalhes,IP\n';
+  for (const log of filtrados) {
+    const data = log.data ? new Date(log.data).toLocaleString() : '-';
+    const usuario = log.usuario?.full_name || '-';
+    const email = log.usuario?.email || '-';
+    const acao = log.acao || '-';
+    const detalhes = (log.detalhes||'-').replace(/\n/g,' ');
+    const ip = log.ip || '-';
+    csv += `"${data}","${usuario}","${email}","${acao}","${detalhes}","${ip}"\n`;
+  }
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'logs.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+carregarLogs();
+</script>
+{% endblock %}

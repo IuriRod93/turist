@@ -1,0 +1,256 @@
+{% extends "cliente/base_cliente.html" %}
+{% block title %}Guias e Agências - Turist{% endblock %}
+{% block content %}
+<style>
+.hero-guia {
+    background: linear-gradient(90deg, #1976d2 60%, #ffd600 100%);
+    color: #fff;
+    padding: 2.5rem 0 1.5rem 0;
+    margin-bottom: 2rem;
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.hero-guia h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-top: 0.8rem;
+}
+.hero-guia p.lead {
+    font-size: 1.15rem;
+    margin-bottom: 1.2rem;
+}
+.dashboard-cards {
+    margin-top: 2.5rem;
+}
+</style>
+<div class="hero-guia text-center">
+    <h1>Guias e Agências</h1>
+    <p class="lead">Encontre guias turísticos e agências para sua experiência!</p>
+    <form class="row justify-content-center form-busca" id="formBuscaGuia" autocomplete="off">
+        <div class="col-md-7 col-lg-6 mb-2">
+            <input type="text" class="form-control" placeholder="Buscar guia, agência, passeio..." id="inputBuscaGuia">
+        </div>
+        <div class="col-md-3 col-lg-2 mb-2">
+            <button class="btn btn-busca w-100" type="submit"><i class="fas fa-search"></i> Buscar</button>
+        </div>
+    </form>
+</div>
+
+<div class="container dashboard-cards">
+    <div class="row" id="guiaCards"></div>
+</div>
+
+<!-- Modal para detalhes do anúncio -->
+<div class="modal fade" id="modalOferta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ofertaTitulo">Detalhes da Oferta</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <!-- Swiper -->
+                        <div id="swiperOferta" class="swiper mb-3">
+                            <div class="swiper-wrapper">
+                                <!-- Slides serão inseridos aqui -->
+                            </div>
+                            <div class="swiper-pagination"></div>
+                            <div class="swiper-button-next"></div>
+                            <div class="swiper-button-prev"></div>
+                        </div>
+                        
+                        <h6 class="mb-3 d-flex align-items-center">
+                            <span id="ofertaTipo" class="badge bg-info me-2">Tipo</span>
+                            <span id="ofertaLocal" class="text-muted small"></span>
+                        </h6>
+                        <p id="ofertaDesc" class="mb-3"></p>
+                        <div class="mb-3">
+                            <h6 class="mb-2">Benefícios:</h6>
+                            <div id="ofertaBeneficios"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h5 class="mb-3">Faça sua reserva</h5>
+                                <div class="mb-3">
+                                    <p class="m-0">Valor:</p>
+                                    <h3 class="trivago-preco" id="ofertaValor">R$ 0,00</h3>
+                                </div>
+                                <p class="mb-3">Anunciante: <span id="ofertaAutor">-</span></p>
+                                
+                                <form id="formReservaOferta">
+                                    <input type="hidden" id="reservaAnuncioId">
+                                    <div class="mb-3">
+                                        <label for="nomeCliente" class="form-label">Seu Nome</label>
+                                        <input type="text" class="form-control" id="nomeCliente" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contatoCliente" class="form-label">Contato (telefone ou email)</label>
+                                        <input type="text" class="form-control" id="contatoCliente" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="observacoesReserva" class="form-label">Observações</label>
+                                        <textarea class="form-control" id="observacoesReserva" rows="2" placeholder="Informações adicionais sobre a reserva..."></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-text text-muted">
+                                            <i class="fas fa-info-circle"></i> Os valores podem variar conforme disponibilidade.
+                                        </div>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-success">Reservar</button>
+                                    </div>
+                                    <div id="msgReservaOferta" class="mt-2"></div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/cards_unificados.js"></script>
+<script>
+async function carregarGuiaCards(filtro = "") {
+    const container = document.getElementById('guiaCards');
+    container.innerHTML = `
+        <div class="col-12 text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2 text-muted">Carregando guias e agências...</p>
+        </div>
+    `;
+    
+    let url = '/api/v1/anuncios/guia?limit=24';
+    if (filtro) url += `&q=${encodeURIComponent(filtro)}`;
+    
+    try {
+        const resp = await fetch(url);
+        const anuncios = resp.ok ? await resp.json() : [];
+        // Armazenar os anúncios globalmente para acesso pelo modal
+        window.anuncios = anuncios;
+        
+        if (!anuncios.length) {
+            container.innerHTML = '<div class="col-12"><div class="alert alert-info">Nenhum guia/agência encontrado.</div></div>';
+            return;
+        }
+        
+        container.innerHTML = anuncios.map(a => window.cardGuia(a)).join('');
+    } catch(e) {
+        console.error("Erro ao carregar guias:", e);
+        container.innerHTML = '<div class="col-12"><div class="alert alert-danger">Erro ao carregar guias.</div></div>';
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    carregarGuiaCards();
+    
+    // Inicializar o modal ao abrir
+    const modalElement = document.getElementById('modalOferta');
+    if (modalElement) {
+        console.log("Modal encontrado, configurando listener");
+        
+        modalElement.addEventListener('shown.bs.modal', function() {
+            console.log("Modal exibido, inicializando Swiper");
+            if (typeof Swiper !== 'undefined') {
+                setTimeout(() => {
+                    try {
+                        new Swiper('#swiperOferta', {
+                            slidesPerView: 1,
+                            spaceBetween: 30,
+                            loop: true,
+                            pagination: {
+                                el: '.swiper-pagination',
+                                clickable: true,
+                            },
+                            navigation: {
+                                nextEl: '.swiper-button-next',
+                                prevEl: '.swiper-button-prev',
+                            }
+                        });
+                        console.log("Swiper inicializado com sucesso");
+                    } catch (error) {
+                        console.error("Erro ao inicializar Swiper:", error);
+                    }
+                }, 300);
+            } else {
+                console.error("Swiper não está definido");
+            }
+        });
+    } else {
+        console.error("Modal não encontrado no DOM");
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const formBuscaGuia = document.getElementById('formBuscaGuia');
+    if (formBuscaGuia) {
+        formBuscaGuia.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const filtro = document.getElementById('inputBuscaGuia').value.trim();
+            carregarGuiaCards(filtro);
+        });
+    } else {
+        console.error("Formulário de busca não encontrado");
+    }
+});
+
+// Listener para o formulário de reserva
+document.addEventListener('DOMContentLoaded', function() {
+    const formReservaOferta = document.getElementById('formReservaOferta');
+    if (formReservaOferta) {
+        formReservaOferta.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const anuncioId = document.getElementById('reservaAnuncioId').value;
+    const nomeCliente = document.getElementById('nomeCliente').value;
+    const contatoCliente = document.getElementById('contatoCliente').value;
+    const ofertaTitulo = document.getElementById('ofertaTitulo').textContent;
+    const ofertaTipo = document.getElementById('ofertaTipo').textContent;
+    const observacoes = document.getElementById('observacoesReserva').value;
+    
+    try {
+        const resp = await fetch('/api/v1/reservas', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                nome_cliente: nomeCliente,
+                contato_cliente: contatoCliente,
+                anuncio_id: anuncioId,
+                anuncio_titulo: ofertaTitulo,
+                tipo_anuncio: ofertaTipo || 'Anúncio',
+                tipo: 'guia',
+                observacoes: observacoes
+            })
+        });
+        
+        const msgEl = document.getElementById('msgReservaOferta');
+        if (resp.ok) {
+            msgEl.innerHTML = '<div class="alert alert-success mt-2">Reserva realizada com sucesso!</div>';
+            document.getElementById('nomeCliente').value = '';
+            document.getElementById('contatoCliente').value = '';
+        } else {
+            const errorData = await resp.json().catch(() => ({}));
+            console.error('Erro na resposta do servidor:', errorData);
+            msgEl.innerHTML = '<div class="alert alert-danger mt-2">Erro ao realizar reserva. Por favor, tente novamente.</div>';
+        }
+    } catch(e) {
+        document.getElementById('msgReservaOferta').innerHTML = '<div class="alert alert-danger mt-2">Erro ao enviar reserva.</div>';
+    }
+        });
+    } else {
+        console.error("Formulário de reserva não encontrado");
+    }
+});
+</script>
+{% endblock %}

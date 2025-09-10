@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block navbar %}
+  {% include "admin/navbar.html" %}
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h2 style="margin-top:80px;">Relatórios do Admin</h2>
+  <table class="table table-bordered mt-3">
+    <thead><tr><th>Relatório</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Usuários cadastrados</td><td>Disponível</td></tr>
+      <tr><td>Anúncios por empresa</td><td>Disponível</td></tr>
+      <tr><td>Pagamentos</td><td>Em breve</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+  <h4 class="mt-5">Ações do Sistema (Logs Detalhados)</h4>
+  <form id="filtros-logs" class="row g-2 mb-3">
+    <div class="col-md-2">
+      <input type="date" class="form-control" id="filtro_data_ini" placeholder="Data inicial">
+    </div>
+    <div class="col-md-2">
+      <input type="date" class="form-control" id="filtro_data_fim" placeholder="Data final">
+    </div>
+    <div class="col-md-3">
+      <input type="text" class="form-control" id="filtro_usuario" placeholder="Usuário (nome ou ID)">
+    </div>
+    <div class="col-md-3">
+      <input type="text" class="form-control" id="filtro_acao" placeholder="Tipo de ação">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="button" class="btn btn-primary w-100" onclick="carregarLogs()">Filtrar</button>
+      <button type="button" class="btn btn-success w-100" onclick="exportarLogs()">Exportar CSV</button>
+    </div>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-striped" id="logs-tabela">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data/Hora</th>
+          <th>Usuário</th>
+          <th>Ação</th>
+          <th>Detalhes</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody id="logs-tbody">
+        <tr><td colspan="6">Carregando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+async function carregarLogs() {
+  const tbody = document.getElementById('logs-tbody');
+  tbody.innerHTML = '<tr><td colspan="6">Carregando...</td></tr>';
+  let url = '/api/v1/admin/logs?';
+  const data_ini = document.getElementById('filtro_data_ini').value;
+  const data_fim = document.getElementById('filtro_data_fim').value;
+  const usuario = document.getElementById('filtro_usuario').value;
+  const acao = document.getElementById('filtro_acao').value;
+  if (data_ini) url += `data_ini=${data_ini}`;
+  if (data_fim) url += `&data_fim=${data_fim}`;
+  if (usuario) url += `&usuario_id=${usuario}`;
+  if (acao) url += `&acao=${encodeURIComponent(acao)}`;
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      tbody.innerHTML = '<tr><td colspan="6">Erro ao carregar logs.</td></tr>';
+      return;
+    }
+    const logs = await resp.json();
+    if (!logs.length) {
+      tbody.innerHTML = '<tr><td colspan="6">Nenhuma ação encontrada.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    logs.forEach(l => {
+      tbody.innerHTML += `<tr>
+        <td>${l.id}</td>
+        <td>${new Date(l.data).toLocaleString()}</td>
+        <td>${l.usuario_nome || l.usuario_id || '-'}</td>
+        <td>${l.acao}</td>
+        <td>${l.detalhes || ''}</td>
+        <td>${l.ip || ''}</td>
+      </tr>`;
+    });
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6">Erro ao carregar logs.</td></tr>';
+  }
+}
+async function exportarLogs() {
+  let url = '/api/v1/admin/logs?export=true';
+  const data_ini = document.getElementById('filtro_data_ini').value;
+  const data_fim = document.getElementById('filtro_data_fim').value;
+  const usuario = document.getElementById('filtro_usuario').value;
+  const acao = document.getElementById('filtro_acao').value;
+  if (data_ini) url += `&data_ini=${data_ini}`;
+  if (data_fim) url += `&data_fim=${data_fim}`;
+  if (usuario) url += `&usuario_id=${usuario}`;
+  if (acao) url += `&acao=${encodeURIComponent(acao)}`;
+  window.open(url, '_blank');
+}
+window.addEventListener('DOMContentLoaded', carregarLogs);
+</script>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Anúncios de Frotistas{% endblock %}
+{% block content %}
+<!-- Navbar padrão dashboard hóspede -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/hospede/dashboard">
+            <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+            <span class="text-white fw-bold"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div style="height: 70px;"></div>
+<div class="container mt-4">
+    <h2 class="mb-4">Anuncie seu Frotista</h2>
+    <div class="card mb-4 border-0 bg-transparent">
+        <div class="card-header bg-white border-0 mb-3" style="font-size:1.5rem;font-weight:600;color:#2a2a2a;"><i class="fas fa-bus me-2"></i>Meus Anúncios de Frotistas</div>
+        <div class="card-body p-0">
+            <div class="row g-4" id="frotistaCards"></div>
+            <hr class="my-4">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelaFrotistas">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Preço</th>
+                            <th>Local</th>
+                            <th>Nota</th>
+                            <th>Benefícios</th>
+                            <th>Publicado por</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Anúncios serão inseridos aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Exemplo de renderização dos cards e tabela (substitua pelo seu JS dinâmico)
+function renderFrotistaCards(anuncios) {
+    const container = document.getElementById('frotistaCards');
+    container.innerHTML = '';
+    anuncios.forEach(anuncio => {
+        container.innerHTML += `
+        <div class="col-md-4">
+            <div class="card card-trivago">
+                <img src="${anuncio.imagens && anuncio.imagens[0] ? anuncio.imagens[0] : '/static/images/default.jpg'}" class="card-img-top" alt="Imagem do anúncio">
+                <div class="card-body card-body-trivago">
+                    <h5 class="trivago-titulo">${anuncio.titulo}</h5>
+                    <div class="trivago-tipo">${anuncio.tipo_evento || anuncio.tipos?.join(', ')}</div>
+                    <div class="trivago-local"><i class="fas fa-map-marker-alt"></i> ${anuncio.local}</div>
+                    <div class="trivago-beneficios">${anuncio.beneficios?.join(', ')}</div>
+                    <div class="d-flex align-items-center mt-2">
+                        <img src="${anuncio.usuario_avatar || '/static/images/default-user.png'}" class="rounded-circle me-2" width="32" height="32" alt="Foto do usuário">
+                        <span>${anuncio.usuario_nome || 'Usuário'}</span>
+                    </div>
+                    <div class="trivago-preco mt-2">R$ ${anuncio.preco?.toFixed(2) || '--'}</div>
+                </div>
+            </div>
+        </div>
+        `;
+    });
+}
+</script>
+{% endblock %}

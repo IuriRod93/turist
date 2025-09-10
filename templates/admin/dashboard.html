@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block navbar %}
+<nav class="navbar navbar-dark bg-dark navbar-admin shadow-sm fixed-top" style="min-height:56px;">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/admin/dashboard">
+      <img src="/static/images/turist2.png" alt="Turist" style="height:32px; margin-right:10px;"> <span>Painel Admin</span>
+    </a>
+    <ul class="navbar-nav flex-row ms-auto">
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/relatorios"><i class="fas fa-chart-bar"></i> Relatórios</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/logs"><i class="fas fa-list"></i> Logs</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/usuarios"><i class="fas fa-users"></i> Usuários</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/configuracoes"><i class="fas fa-cog"></i> Configurações</a></li>
+      <li class="nav-item dropdown mx-2">
+        <a class="nav-link dropdown-toggle text-white" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fas fa-user-shield"></i> Admin
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+          <li><a class="dropdown-item" href="/admin/logout"><i class="fas fa-sign-out-alt"></i> Sair</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<style>
+body { background: #f7f8fa; }
+.navbar-admin { z-index: 1050; }
+.admin-content { margin-top: 80px; }
+.card { border-radius: 12px; }
+.card-header { border-radius: 12px 12px 0 0; }
+.shadow-sm { box-shadow: 0 2px 8px rgba(0,0,0,0.07)!important; }
+</style>
+{% endblock %}
+
+{% block extra_css %}
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: auto auto;
+      gap: 24px;
+      margin-top: 80px;
+    }
+    .dashboard-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      padding: 24px 20px 16px 20px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .dashboard-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 8px;
+    }
+    .dashboard-big {
+      font-size: 2.8rem;
+      font-weight: bold;
+      color: #222;
+      margin-bottom: 0;
+    }
+    .dashboard-sub {
+      font-size: 1.2rem;
+      color: #28a745;
+      font-weight: 600;
+    }
+    .dashboard-doughnut {
+      max-width: 160px;
+      margin: 0 auto;
+    }
+    .dashboard-bar canvas,
+    .dashboard-line canvas {
+      max-height: 120px;
+    }
+    .dashboard-bar .chartjs-render-monitor,
+    .dashboard-line .chartjs-render-monitor {
+      max-height: 120px;
+    }
+    .dashboard-bar .chartjs-size-monitor,
+    .dashboard-line .chartjs-size-monitor {
+      max-height: 120px;
+    }
+    .dashboard-bar .chartjs-bar {
+      barThickness: 18px;
+    }
+    .dashboard-bar .card-body,
+    .dashboard-line .card-body {
+      padding: 10px 0 0 0;
+    }
+    @media (max-width: 1200px) {
+      .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <!-- Removido botão de Usuário abaixo do navbar (garantido) -->
+  <div class="dashboard-grid" style="grid-template-columns: 2fr 2fr 2fr; grid-template-rows: 1fr 1fr; gap: 32px;">
+    <!-- Novos Visitantes -->
+    <div class="dashboard-card" style="grid-column: 1; grid-row: 1; min-height:180px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+      <div class="dashboard-title" style="font-size:1.2rem;">Novos Visitantes - 14 dias</div>
+      <div style="display:flex; align-items:end; gap:16px;">
+        <div class="dashboard-big" id="newVisitors" style="font-size:4.2rem;">...</div>
+        <div class="dashboard-sub" id="newVisitorsPercent" style="font-size:2rem; margin-bottom:10px;">...</div>
+      </div>
+    </div>
+    <!-- Gráfico de linha: Retorno de Visitantes -->
+    <div class="dashboard-card" style="grid-column: 2; grid-row: 1; min-height:180px;">
+      <div class="dashboard-title" style="font-size:1.2rem;">Informações de Retorno de Visitantes</div>
+      <canvas id="returnVisitorChart" height="90"></canvas>
+    </div>
+    <!-- Gráfico de rosca: Anúncios mais postados -->
+    <div class="dashboard-card" style="grid-column: 3; grid-row: 1; min-height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div class="dashboard-title" style="font-size:1.2rem;">Anúncios mais postados</div>
+      <canvas id="trafficSourceDoughnut" class="dashboard-doughnut" style="max-width:200px;"></canvas>
+    </div>
+    <!-- Gráfico de barras: Mais publicados -->
+    <div class="dashboard-card" style="grid-column: 1; grid-row: 2; min-height:180px;">
+      <div class="dashboard-title" style="font-size:1.2rem;">Mais publicados</div>
+      <canvas id="usuariosMaisRequisitadosChart" height="120"></canvas>
+    </div>
+    <!-- Gráfico de barras: Hospedagem, Guia, Frotista -->
+  <div class="dashboard-card dashboard-bar" style="grid-column: 2 / span 2; grid-row: 2; min-height:180px; margin-top:64px; display:flex; flex-direction:column; justify-content:flex-end;">
+      <div class="dashboard-title" style="font-size:1.2rem;">Anúncios por Categoria</div>
+      <div class="card-body" style="width:100%;"><canvas id="graficoAnunciosCategorias" height="120"></canvas></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Função utilitária para buscar dados de um endpoint
+async function fetchData(url) {
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error('Erro ao buscar ' + url);
+  return await resp.json();
+}
+
+// Preencher cards e gráficos com dados reais
+async function preencherDashboard() {
+  try {
+    // Usuários
+    const usuarios = await fetchData('/api/v1/admin/usuarios');
+    document.getElementById('newVisitors').textContent = usuarios.length;
+    document.getElementById('newVisitorsPercent').textContent = usuarios.length > 0 ? '+100%' : '0%';
+
+    // Gráfico de barras: Mais publicados
+    // Agrupa usuários por quantidade de anúncios publicados
+    const usuariosComAnuncios = usuarios.filter(u => u.qtd_anuncios > 0);
+    const labelsPublicados = usuariosComAnuncios.map(u => u.full_name || u.username);
+    const valoresPublicados = usuariosComAnuncios.map(u => u.qtd_anuncios);
+    const ctxPublicados = document.getElementById('usuariosMaisRequisitadosChart').getContext('2d');
+    new Chart(ctxPublicados, {
+      type: 'bar',
+      data: {
+        labels: labelsPublicados,
+        datasets: [{
+          label: 'Anúncios Publicados',
+          data: valoresPublicados,
+          backgroundColor: '#1976d2',
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Anúncios de hospedagem
+    const hospedagens = await fetchData('/api/v1/anuncios/hospedagens');
+    // Anúncios de guia
+    const guias = await fetchData('/api/v1/anuncios/guias');
+    // Anúncios de frotista
+    const frotistas = await fetchData('/api/v1/anuncios/frotistas');
+
+    // Dados de visitantes e rejeição (mock ou ajuste para seu endpoint real)
+    let retorno = [];
+    let rejeicao = [];
+    let meses = [];
+    try {
+      const dash = await fetchData('/cliente/dashboard');
+      // Exemplo: dash.visitas = [{mes: 'Jan', retorno: 10, rejeicao: 5}, ...]
+      if (dash.visitas) {
+        meses = dash.visitas.map(v => v.mes);
+        retorno = dash.visitas.map(v => v.retorno);
+        rejeicao = dash.visitas.map(v => v.rejeicao);
+      }
+    } catch (e) {
+      // fallback mock
+      meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      retorno = [10, 12, 15, 18, 20, 22, 25, 23, 21, 19, 17, 15];
+      rejeicao = [5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6];
+    }
+
+    // Gráfico de linha - Informações de Retorno de Visitantes
+    new Chart(document.getElementById('returnVisitorChart'), {
+      type: 'line',
+      data: {
+        labels: meses,
+        datasets: [
+          {label: 'Retorno', data: retorno, borderColor: '#007bff', backgroundColor: 'rgba(0,123,255,0.1)', fill: true, tension:0.4},
+          {label: 'Novos', data: retorno.map(v=>v+5), borderColor: '#ffc107', backgroundColor: 'rgba(255,193,7,0.1)', fill: true, tension:0.4}
+        ]
+      },
+      options: {responsive:true, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
+    });
+
+    // Gráfico de linha - Taxa de Rejeição
+    new Chart(document.getElementById('bounceRateChart'), {
+      type: 'line',
+      data: {
+        labels: meses,
+        datasets: [
+          {label: 'Taxa de Rejeição', data: rejeicao, borderColor: '#28a745', backgroundColor: 'rgba(40,167,69,0.1)', fill: true, tension:0.4}
+        ]
+      },
+      options: {responsive:true, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true}}}
+    });
+
+
+    // Gráfico de rosca para "Anúncios mais postados"
+    new Chart(document.getElementById('trafficSourceDoughnut'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Hospedagem', 'Guia', 'Frotista'],
+        datasets: [{
+          data: [hospedagens.length, guias.length, frotistas.length],
+          backgroundColor: ['#007bff', '#28a745', '#ffc107']
+        }]
+      },
+      options: {responsive:true, cutout:'70%', plugins:{legend:{position:'bottom'}}}
+    });
+
+    // Gráfico de barras agrupadas: azul = quantidade de pessoas, vermelho = valores totais monetários
+    // Supondo que cada item de hospedagens/guias/frotistas tem quantidade_pessoas e preco_total
+    function soma(arr, campo) {
+      return arr.reduce((acc, el) => acc + (Number(el[campo]) || 0), 0);
+    }
+    const categorias = ['Hospedagem', 'Guia', 'Frotista'];
+    const pessoas = [
+      soma(hospedagens, 'quantidade_pessoas'),
+      soma(guias, 'quantidade_pessoas'),
+      soma(frotistas, 'quantidade_pessoas')
+    ];
+    const valores = [
+      soma(hospedagens, 'preco_total'),
+      soma(guias, 'preco_total'),
+      soma(frotistas, 'preco_total')
+    ];
+    console.log('DEBUG - hospedagens:', hospedagens);
+    console.log('DEBUG - guias:', guias);
+    console.log('DEBUG - frotistas:', frotistas);
+    console.log('DEBUG - pessoas:', pessoas);
+    console.log('DEBUG - valores:', valores);
+    // Ajuste automático do eixo Y para melhor visualização
+    const maxY = Math.max(...pessoas, ...valores) * 1.2 || 10;
+    const stepY = Math.ceil(maxY / 8);
+    // Aumentar altura do canvas
+    document.getElementById('graficoAnunciosCategorias').height = 320;
+    new Chart(document.getElementById('graficoAnunciosCategorias'), {
+      type: 'bar',
+      data: {
+        labels: categorias,
+        datasets: [
+          {
+            label: 'Quantidade de Pessoas',
+            data: pessoas,
+            backgroundColor: 'rgba(0,123,255,0.85)',
+            borderColor: '#007bff',
+            borderWidth: 2,
+            barPercentage: 0.7,
+            categoryPercentage: 0.7
+          },
+          {
+            label: 'Valores Totais Monetários',
+            data: valores,
+            backgroundColor: 'rgba(255,99,132,0.7)',
+            borderColor: '#dc3545',
+            borderWidth: 2,
+            barPercentage: 0.7,
+            categoryPercentage: 0.7
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: true, position: 'top' }
+        },
+        scales: {
+          x: {
+            grid: { display: true, color: '#e0e0e0', lineWidth: 1 },
+            ticks: { font: { size: 14 } }
+          },
+          y: {
+            beginAtZero: true,
+            min: 0,
+            max: 800,
+            grid: { display: true, color: '#e0e0e0', lineWidth: 1 },
+            ticks: {
+              font: { size: 14 },
+              stepSize: 100,
+              callback: function(value) { return value.toLocaleString('pt-BR', {useGrouping: true, maximumFractionDigits: 0}); }
+            }
+          }
+        }
+      }
+    });
+
+  } catch (e) {
+    console.error('Erro ao preencher dashboard:', e);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', preencherDashboard);
+</script>
+
+<!-- Cards de gráficos de anúncios agora estão no grid principal -->
+<div class="mb-3 d-flex justify-content-end pb-4">
+  <button class="btn btn-outline-primary btn-sm me-2" onclick="exportarTabelaCSV('tabelaLogs','logs.csv')"><i class="fas fa-file-csv"></i> Exportar Logs CSV</button>
+</div>
+{% endblock %}

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard do Hóspede</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function setLoginTimeCookie() {
+        var now = Math.floor(Date.now() / 1000);
+        document.cookie = "login_time=" + now + ";path=/";
+    }
+    ["click", "mousemove", "keydown", "scroll", "touchstart"].forEach(function(evt) {
+        window.addEventListener(evt, setLoginTimeCookie);
+    });
+    setLoginTimeCookie();
+    </script>
+    <!-- Navbar escuro fixo no topo -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+                <span class="text-white fw-bold"></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div style="height: 70px;"></div>
+    <div class="container mt-4">
+                <div class="row align-items-center mb-4">
+                    <div class="col">
+                        <h2 class="fw-bold text-primary mb-1">Bem-vindo{% if user %}, {{ user.full_name }}{% endif %}!</h2>
+                        <p class="text-muted mb-0">Perfil: <span class="badge bg-info text-dark">{{ user.user_type }}</span></p>
+                        <p class="text-muted mb-0">Acompanhe suas reservas, passeios, frotistas e notificações em tempo real.</p>
+                    </div>
+                        <div class="col-auto">
+                            <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#modalRelatorios"><i class="fas fa-chart-bar"></i> Relatórios</button>
+                        </div>
+                </div>
+
+                <!-- Modal Relatórios -->
+                    <div class="modal fade" id="modalRelatorios" tabindex="-1" aria-labelledby="modalRelatoriosLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalRelatoriosLabel">Relatórios do Hóspede</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="infoRelatorios">
+                                        <!-- Informações e dados dos relatórios serão inseridos aqui via JS -->
+                                    </div>
+                                    <button class="btn btn-primary mt-3" onclick="baixarRelatorioFinanceiroExcel()">Gerar Relatório</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+        <div class="row g-4 mb-4" id="painelCards"></div>
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h4 class="fw-bold mb-3"><i class="fas fa-bullhorn text-warning"></i> Anúncios por Categoria</h4>
+            </div>
+        </div>
+        <div class="row" id="anunciosCategorias">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white"><i class="fas fa-bed"></i> Hospedagens</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tabelaAnunciosHospedagens">
+                                <thead><tr><th>Quarto</th><th>Valor</th><th>Descrição</th><th>Publicado por</th><th>Detalhes</th></tr></thead>
+                                <tbody>
+                                {% for h in hospedagens %}
+                                    <tr>
+                                        <td>{{ h.quarto or h.titulo or '-' }}</td>
+                                        <td>R$ {{ '%.2f' % (h.valor or 0) }}</td>
+                                        <td>{{ h.descricao or '-' }}</td>
+                                        <td>{{ h.autor_nome or h.usuario_nome or '-' }}</td>
+                                        <td><a href="{{ h.link_contato or '#' }}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted">Nenhum anúncio</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white"><i class="fas fa-route"></i> Passeios</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tabelaAnunciosPasseios">
+                                <thead><tr><th>Título</th><th>Data</th><th>Valor</th><th>Detalhes</th></tr></thead>
+                                <tbody>
+                                {% for p in passeios %}
+                                    <tr>
+                                        <td>{{ p.titulo or '-' }}</td>
+                                        <td>{{ p.data_evento or '-' }}</td>
+                                        <td>R$ {{ '%.2f' % (p.preco or 0) }}</td>
+                                        <td><a href="{{ p.link_contato or '#' }}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="4" class="text-center text-muted">Nenhum anúncio</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white"><i class="fas fa-bus"></i> Frotistas</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tabelaAnunciosFrotistas">
+                                <thead><tr><th>Modelo</th><th>Valor</th><th>Descrição</th><th>Publicado por</th><th>Detalhes</th></tr></thead>
+                                <tbody>
+                                {% for f in frotistas %}
+                                    <tr>
+                                        <td>{{ f.modelo or f.titulo or '-' }}</td>
+                                        <td>R$ {{ '%.2f' % (f.valor or 0) }}</td>
+                                        <td>{{ f.descricao or '-' }}</td>
+                                        <td>{{ f.autor_nome or f.usuario_nome or '-' }}</td>
+                                        <td><a href="{{ f.link_contato or '#' }}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted">Nenhum anúncio</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark"><i class="fas fa-user-tie"></i> Guias/Agências</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tabelaAnunciosGuias">
+                                <thead><tr><th>Título</th><th>Tipo</th><th>Valor</th><th>Publicado por</th><th>Detalhes</th></tr></thead>
+                                <tbody>
+                                {% for g in guias_agencias %}
+                                    <tr>
+                                        <td>{{ g.titulo or '-' }}</td>
+                                        <td>{{ g.tipo_evento or '-' }}</td>
+                                        <td>R$ {{ '%.2f' % (g.preco or 0) }}</td>
+                                        <td>{{ g.autor_nome or g.usuario_nome or '-' }}</td>
+                                        <td><a href="{{ g.link_contato or '#' }}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                                    </tr>
+                                {% else %}
+                                    <tr><td colspan="5" class="text-center text-muted">Nenhum anúncio</td></tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info text-center shadow-sm">
+                    <i class="fas fa-lightbulb"></i> Dica: Use os botões acima para navegar rapidamente pelo sistema!
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4 class="fw-bold mb-3"><i class="fas fa-bell text-warning"></i> Notificações</h4>
+                <ul class="list-group" id="listaNotificacoes"></ul>
+            </div>
+        </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h4 class="fw-bold mb-3"><i class="fas fa-user-check text-primary"></i> Interações dos Clientes</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered" id="tabelaInteracoesClientes">
+                    <thead><tr><th>Cliente</th><th>Email</th><th>Anúncio</th><th>Data/Hora</th><th>Ação</th></tr></thead>
+                    <tbody>
+                    {% for i in interacoes_clientes %}
+                        <tr data-interacao-id="{{ i.id }}" 
+                            data-nome="{{ i.nome_cliente or '-' }}"
+                            data-email="{{ i.email_cliente or '-' }}"
+                            data-codigo="{{ i.codigo_reserva or '-' }}"
+                            data-data="{{ i.data_reserva or '-' }}"
+                            data-acao="Reserva">
+                            <td>{{ i.nome_cliente or '-' }}</td>
+                            <td>{{ i.email_cliente or '-' }}</td>
+                            <td>{{ i.codigo_reserva or '-' }}</td>
+                            <td>{{ i.data_reserva or '-' }}</td>
+                            <td>Reserva</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">Nenhuma interação encontrada.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+async function atualizarInteracoesClientes() {
+    const tbody = document.querySelector('#tabelaInteracoesClientes tbody');
+    if (!tbody) return;
+    showLoader(tbody, 5);
+    
+    // Não precisamos fazer fetch, já que os dados já foram carregados no servidor
+    // e enviados para o template como a variável interacoes_clientes
+    
+    // Renderizar os dados que já estão no DOM
+    const interacoes = Array.from(document.querySelectorAll('tr[data-interacao-id]')).map(tr => {
+        return {
+            nome_cliente: tr.getAttribute('data-nome') || '-',
+            email_cliente: tr.getAttribute('data-email') || '-',
+            codigo_reserva: tr.getAttribute('data-codigo') || '-',
+            data_reserva: tr.getAttribute('data-data') || '-',
+            acao: tr.getAttribute('data-acao') || 'Reserva'
+        };
+    });
+    
+    if (interacoes.length > 0) {
+        tbody.innerHTML = interacoes.map(i => `
+            <tr>
+                <td>${i.nome_cliente || '-'}</td>
+                <td>${i.email_cliente || '-'}</td>
+                <td>${i.codigo_reserva || '-'}</td>
+                <td>${i.data_reserva || '-'}</td>
+                <td>${i.acao || 'Reserva'}</td>
+            </tr>
+        `).join('');
+    } else {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Nenhuma interação encontrada.</td></tr>';
+    }
+}
+// JS dedicado para dashboard do hóspede com tratamento de erros e loaders
+function showLoader(target, colspan=1) {
+    target.innerHTML = `<tr><td colspan="${colspan}" class="text-center"><div class='spinner-border text-primary'></div></td></tr>`;
+}
+
+async function atualizarCards() {
+    const painel = document.getElementById('painelCards');
+    painel.innerHTML = `<div class='text-center w-100'><div class='spinner-border text-primary'></div></div>`;
+    let passeios = [], frotistas = [], notificacoes = [];
+    try {
+        const [resPasseios, resFrotistas, resNotificacoes] = await Promise.all([
+            fetch('/api/v1/reservas/passeios'),
+            fetch('/api/v1/reservas/frotistas'),
+            fetch('/api/v1/notificacoes/hospede')
+        ]);
+        passeios = resPasseios.ok ? await resPasseios.json() : [];
+        frotistas = resFrotistas.ok ? await resFrotistas.json() : [];
+        notificacoes = resNotificacoes.ok ? await resNotificacoes.json() : [];
+    } catch {
+        painel.innerHTML = `<div class='alert alert-danger'>Erro ao carregar dados dos cards.</div>`;
+        return;
+    }
+    const cards = [
+        {
+            icon: 'fa-route',
+            color: 'success',
+            title: 'Passeios',
+            text: `${passeios.length} reservas realizadas`,
+            btn: { href: '/anuncios/passeios', text: 'Ver Passeios', color: 'success' }
+        },
+        {
+            icon: 'fa-bus',
+            color: 'info',
+            title: 'Frotistas',
+            text: `${frotistas.length} reservas realizadas`,
+            btn: { href: '/anuncios/frotistas', text: 'Ver Frotistas', color: 'info' }
+        },
+        {
+            icon: 'fa-bell',
+            color: 'warning',
+            title: 'Notificações',
+            text: `${notificacoes.length} novas notificações`,
+            btn: { href: '/notificacoes', text: 'Ver Todas', color: 'warning' }
+        }
+    ];
+    painel.innerHTML = '';
+    // Render cards com botões que abrem modais
+    painel.innerHTML = `
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-route fa-2x text-success mb-2"></i>
+                    <h5 class="fw-bold">Passeios</h5>
+                    <p class="text-muted">${cards[0].text}</p>
+                    <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalPasseios">Ver Passeios</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-bus fa-2x text-info mb-2"></i>
+                    <h5 class="fw-bold">Frotistas</h5>
+                    <p class="text-muted">${cards[1].text}</p>
+                    <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalFrotistas">Ver Frotistas</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="fas fa-bell fa-2x text-warning mb-2"></i>
+                    <h5 class="fw-bold">Notificações</h5>
+                    <p class="text-muted">${cards[2].text}</p>
+                    <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#modalNotificacoes">Ver Todas</button>
+                </div>
+            </div>
+        </div>
+    `;
+</div>
+
+<!-- Modal Passeios -->
+<div class="modal fade" id="modalPasseios" tabindex="-1" aria-labelledby="modalPasseiosLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalPasseiosLabel">Meus Passeios</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead><tr><th>Título</th><th>Data</th><th>Valor</th><th>Detalhes</th></tr></thead>
+                        <tbody id="modalTabelaPasseios"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Frotistas -->
+<div class="modal fade" id="modalFrotistas" tabindex="-1" aria-labelledby="modalFrotistasLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalFrotistasLabel">Meus Frotistas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead><tr><th>Modelo</th><th>Valor</th><th>Descrição</th><th>Detalhes</th></tr></thead>
+                        <tbody id="modalTabelaFrotistas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Notificações -->
+<div class="modal fade" id="modalNotificacoes" tabindex="-1" aria-labelledby="modalNotificacoesLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalNotificacoesLabel">Notificações</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-group" id="modalListaNotificacoes"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+// Preencher modais ao abrir
+document.addEventListener('DOMContentLoaded', () => {
+    const modalPasseios = document.getElementById('modalPasseios');
+    if (modalPasseios) {
+        modalPasseios.addEventListener('show.bs.modal', async () => {
+            const tbody = document.getElementById('modalTabelaPasseios');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border text-primary"></div></td></tr>';
+            try {
+                const resp = await fetch('/api/v1/anuncios/passeios');
+                const passeios = resp.ok ? await resp.json() : [];
+                tbody.innerHTML = passeios.length ? passeios.map(p => `
+                    <tr>
+                        <td>${p.titulo || '-'}</td>
+                        <td>${p.data || '-'}</td>
+                        <td>R$ ${parseFloat(p.valor || 0).toFixed(2)}</td>
+                        <td><a href="${p.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum passeio encontrado.</td></tr>';
+            } catch {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar passeios.</td></tr>';
+            }
+        });
+    }
+    const modalFrotistas = document.getElementById('modalFrotistas');
+    if (modalFrotistas) {
+        modalFrotistas.addEventListener('show.bs.modal', async () => {
+            const tbody = document.getElementById('modalTabelaFrotistas');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center"><div class="spinner-border text-info"></div></td></tr>';
+            try {
+                const resp = await fetch('/api/v1/anuncios/frotistas');
+                const frotistas = resp.ok ? await resp.json() : [];
+                tbody.innerHTML = frotistas.length ? frotistas.map(f => `
+                    <tr>
+                        <td>${f.modelo || f.titulo || '-'}</td>
+                        <td>R$ ${parseFloat(f.valor || f.preco || 0).toFixed(2)}</td>
+                        <td>${f.descricao || '-'}</td>
+                        <td><a href="${f.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum frotista encontrado.</td></tr>';
+            } catch {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar frotistas.</td></tr>';
+            }
+        });
+    }
+    const modalNotificacoes = document.getElementById('modalNotificacoes');
+    if (modalNotificacoes) {
+        modalNotificacoes.addEventListener('show.bs.modal', async () => {
+            const ul = document.getElementById('modalListaNotificacoes');
+            ul.innerHTML = '<div class="text-center"><div class="spinner-border text-warning"></div></div>';
+            try {
+                const resp = await fetch('/api/v1/notificacoes/hospede');
+                const notificacoes = resp.ok ? await resp.json() : [];
+                ul.innerHTML = notificacoes.length ? notificacoes.map(n => `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>${n.mensagem}</span>
+                        <span class="badge bg-warning text-dark">${n.data || ''}</span>
+                    </li>
+                `).join('') : '<li class="list-group-item text-muted">Nenhuma notificação encontrada.</li>';
+            } catch {
+                ul.innerHTML = '<li class="list-group-item text-danger">Erro ao carregar notificações.</li>';
+            }
+        });
+    }
+});
+}
+
+async function atualizarTabelas() {
+    // Hospedagens
+    const tbodyHosp = document.querySelector('#tabelaAnunciosHospedagens tbody');
+    showLoader(tbodyHosp, 4);
+    try {
+        const respHosp = await fetch('/api/v1/anuncios/hospedagens');
+        const hospedagens = respHosp.ok ? await respHosp.json() : [];
+        tbodyHosp.innerHTML = hospedagens.length ? hospedagens.map(a => `
+            <tr>
+                <td>${a.quarto || a.titulo || '-'}</td>
+                <td>R$ ${parseFloat(a.preco_base || a.valor || 0).toFixed(2)}</td>
+                <td>${a.descricao || '-'}</td>
+                <td><a href="${a.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+            </tr>
+        `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum anúncio</td></tr>';
+    } catch {
+        tbodyHosp.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar hospedagens.</td></tr>';
+    }
+    // Passeios
+    const tbodyPass = document.querySelector('#tabelaAnunciosPasseios tbody');
+    showLoader(tbodyPass, 4);
+    try {
+        const respPass = await fetch('/api/v1/anuncios/passeios');
+        const passeios = respPass.ok ? await respPass.json() : [];
+        tbodyPass.innerHTML = passeios.length ? passeios.map(p => `
+            <tr>
+                <td>${p.titulo || '-'}</td>
+                <td>${p.data || '-'}</td>
+                <td>R$ ${parseFloat(p.valor || 0).toFixed(2)}</td>
+                <td><a href="${p.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+            </tr>
+        `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum anúncio</td></tr>';
+    } catch {
+        tbodyPass.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar passeios.</td></tr>';
+    }
+    // Frotistas
+    const tbodyFrot = document.querySelector('#tabelaAnunciosFrotistas tbody');
+    showLoader(tbodyFrot, 4);
+    try {
+        const respFrot = await fetch('/api/v1/anuncios/frotistas');
+        const frotistas = respFrot.ok ? await respFrot.json() : [];
+        tbodyFrot.innerHTML = frotistas.length ? frotistas.map(f => `
+            <tr>
+                <td>${f.modelo || f.titulo || '-'}</td>
+                <td>R$ ${parseFloat(f.valor || f.preco || 0).toFixed(2)}</td>
+                <td>${f.descricao || '-'}</td>
+                <td><a href="${f.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+            </tr>
+        `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum anúncio</td></tr>';
+    } catch {
+        tbodyFrot.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar frotistas.</td></tr>';
+    }
+    // Guias/Agências
+    const tbodyGuias = document.querySelector('#tabelaAnunciosGuias tbody');
+    showLoader(tbodyGuias, 4);
+    try {
+        const respGuias = await fetch('/api/v1/anuncios/guia');
+        const guias = respGuias.ok ? await respGuias.json() : [];
+        tbodyGuias.innerHTML = guias.length ? guias.map(g => `
+            <tr>
+                <td>${g.titulo || '-'}</td>
+                <td>${g.tipo_evento || '-'}</td>
+                <td>R$ ${parseFloat(g.valor || g.preco || 0).toFixed(2)}</td>
+                <td><a href="${g.link_contato || '#'}" class="btn btn-sm btn-success" target="_blank">Contato</a></td>
+            </tr>
+        `).join('') : '<tr><td colspan="4" class="text-center text-muted">Nenhum anúncio</td></tr>';
+    } catch {
+        tbodyGuias.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Erro ao carregar guias/agências.</td></tr>';
+    }
+}
+
+async function atualizarNotificacoes() {
+    const lista = document.getElementById('listaNotificacoes');
+    lista.innerHTML = `<div class='text-center'><div class='spinner-border text-warning'></div></div>`;
+    try {
+        const resp = await fetch('/api/v1/notificacoes/hospede');
+        const notificacoes = resp.ok ? await resp.json() : [];
+        lista.innerHTML = notificacoes.length ? notificacoes.map(n => `
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>${n.mensagem}</span>
+                <span class="badge bg-warning text-dark">${n.data || ''}</span>
+            </li>
+        `).join('') : '<li class="list-group-item text-muted">Nenhuma notificação encontrada.</li>';
+    } catch {
+        lista.innerHTML = '<li class="list-group-item text-danger">Erro ao carregar notificações.</li>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await atualizarCards();
+    await atualizarTabelas();
+    await atualizarNotificacoes();
+    await atualizarInteracoesClientes();
+    // Atualização periódica
+    setInterval(async () => {
+        await atualizarCards();
+        await atualizarTabelas();
+        await atualizarNotificacoes();
+        await atualizarInteracoesClientes();
+    }, 15000);
+});
+</script>
+<script>
+// Função para mostrar informações e relatório financeiro no modal
+function mostrarInformacoesRelatorios() {
+        let info = `<h4>Resumo dos Anúncios</h4>
+                <ul>
+                    <li>Hospedagens: 1 anúncio ativo</li>
+                    <li>Passeios: 3 anúncios ativos</li>
+                    <li>Frotistas: 1 anúncio ativo</li>
+                    <li>Guias/Agências: 0 anúncio ativo</li>
+                </ul>
+                <h4>Relatório Financeiro</h4>
+                <table class='table'>
+                    <thead><tr><th>Categoria</th><th>Valor Total</th></tr></thead>
+                    <tbody>
+                        <tr><td>Hospedagens</td><td>R$ 1000,00</td></tr>
+                        <tr><td>Passeios</td><td>R$ 600,00</td></tr>
+                        <tr><td>Frotistas</td><td>R$ 300,00</td></tr>
+                        <tr><td>Guias/Agências</td><td>R$ 0,00</td></tr>
+                    </tbody>
+                </table>`;
+        document.getElementById('infoRelatorios').innerHTML = info;
+}
+
+// Exibe as informações ao abrir o modal
+document.getElementById('modalRelatorios').addEventListener('show.bs.modal', mostrarInformacoesRelatorios);
+
+// Função para baixar o relatório financeiro em Excel
+function baixarRelatorioFinanceiroExcel() {
+    window.open('/hospede/relatorios/export', '_blank');
+}
+</script>

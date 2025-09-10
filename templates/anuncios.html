@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block title %}Anúncios de Quartos{% endblock %}
+{% block content %}
+<!-- Navbar padrão dashboard hóspede -->
+<script>
+function setLoginTimeCookie() {
+    var now = Math.floor(Date.now() / 1000);
+    document.cookie = "login_time=" + now + ";path=/";
+}
+["click", "mousemove", "keydown", "scroll", "touchstart"].forEach(function(evt) {
+    window.addEventListener(evt, setLoginTimeCookie);
+});
+setLoginTimeCookie();
+</script>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+            <span class="text-white fw-bold"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div style="height: 70px;"></div>
+<div class="container mt-4">
+    <h2 class="mb-4">Anuncie sua Hospedagem</h2>
+    <form id="formNovoAnuncio" method="post" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm border">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="titulo" class="form-label">Nome do Quarto/Título</label>
+                <input type="text" class="form-control" id="titulo" name="titulo" required>
+            </div>
+            <div class="col-md-4">
+                <label for="preco" class="form-label">Valor da Diária (R$)</label>
+                <input type="number" class="form-control" id="preco" name="preco" required min="0" step="0.01">
+            </div>
+            <div class="col-md-4">
+                <label for="local" class="form-label">Localidade</label>
+                <input type="text" class="form-control" id="local" name="local" required>
+            </div>
+            <div class="col-md-12">
+                {% if user %}
+                <p class="text-muted small">Publicado por: {{ user.full_name }}</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label for="tipos" class="form-label">Tipo(s) do Anúncio</label>
+                <select class="form-select" id="tipos" name="tipos" multiple required>
+                    <option value="hospedagem">Hospedagem</option>
+                    <option value="frotista">Frotista</option>
+                    <option value="passeio">Passeio</option>
+                    <option value="viagem">Viagem</option>
+                    <option value="evento">Evento</option>
+                </select>
+                <small class="form-text text-muted">Segure Ctrl (ou Cmd) para selecionar mais de um.</small>
+            </div>
+            <div class="col-md-6">
+                <label for="beneficios" class="form-label">Benefícios para o Cliente</label>
+                <input type="text" class="form-control" id="beneficios" name="beneficios" placeholder="Ex: Café da manhã, Wi-Fi, Piscina, etc." required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <label for="nota" class="form-label">Nota de Avaliação</label>
+                <select class="form-control" id="nota" name="nota" required>
+                    <option value="">Selecione</option>
+                    {% for i in range(0, 11) %}
+                        <option value="{{ i }}">{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Removido campo duplicado de descrição, mantendo apenas o textarea abaixo -->
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label for="imagens" class="form-label">Imagens do Anúncio</label>
+                <input type="file" class="form-control" id="imagens" name="imagens" multiple accept="image/*" required>
+                <small class="text-muted">Você pode selecionar múltiplas imagens. A primeira será usada como imagem principal.</small>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label for="descricao" class="form-label">Descrição Detalhada</label>
+                <textarea class="form-control" id="descricao" name="descricao" rows="4" required></textarea>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label for="link_contato" class="form-label">WhatsApp para Contato</label>
+                <input type="text" class="form-control" id="link_contato" name="link_contato" placeholder="Ex: 55999999999" required>
+            </div>
+        </div>
+    <button type="button" id="btnCriarAnuncio" class="btn btn-success mt-4 w-100">Criar Anúncio</button>
+    </form>
+    <div id="mensagemAnuncio" class="mt-2"></div>
+    <hr class="my-4">
+    <h4 class="mb-3">Meus Anúncios de Hospedagem</h4>
+
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white"><i class="fas fa-bed"></i> Meus Anúncios de Hospedagem</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelaAnuncios">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Quarto</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                            <th>Localidade</th>
+                            <th>Nota</th>
+                            <th>Benefícios</th>
+                            <th>Descrição</th>
+                            <th>Detalhes</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Anúncios serão inseridos aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+            <!-- Inclui o JS responsável pelo envio do formulário de anúncio -->
+            <script src="/static/js/anuncios_form.js"></script>
+            <!-- Inclui o JS dinâmico para listar/excluir anúncios de hospedagem -->
+            <script src="/static/js/anuncios_hospedagem.js"></script>
+</div>
+
+<script>
+            // Limites de anúncios por plano
+            const limitesPlano = { basico: 1, profissional: 5, premium: 20 };
+            // Dados do usuário autenticado vindos do backend
+            let userPlano = '{{ user_plano }}';
+            let statusPagamento = {{ 'true' if status_pagamento else 'false' }};
+            let userTipo = '{{ user_tipo }}';
+
+            // Função para exibir aviso e bloquear formulário
+            function checarLimiteEPermissao(qtdAnuncios) {
+                const aviso = document.getElementById('avisoPlano');
+                const form = document.getElementById('formNovoAnuncio');
+                if ((userTipo === 'empresa' || userTipo === 'hospede') && !statusPagamento) {
+                    aviso.textContent = 'Seu acesso está bloqueado até regularizar o pagamento. Clique aqui para pagar.';
+                    aviso.classList.remove('d-none');
+                    aviso.innerHTML += ' <a href="/pagamento_empresa" class="btn btn-sm btn-warning ms-2">Ir para pagamento</a>';
+                    form.classList.add('d-none');
+                    return;
+                }
+                const limite = limitesPlano[userPlano] || 1;
+                if (qtdAnuncios >= limite) {
+                    aviso.textContent = `Você atingiu o limite de anúncios do seu plano (${userPlano.toUpperCase()}: ${limite}). Faça upgrade para liberar mais.`;
+                    aviso.classList.remove('d-none');
+                    form.classList.add('d-none');
+                } else {
+                    aviso.classList.add('d-none');
+                    form.classList.remove('d-none');
+                }
+            }
+
+            // Substituir localStorage por integração com o backend
+            async function fetchAnuncios() {
+                try {
+                    const response = await fetch('/api/v1/anuncios?limit=100&offset=0&order_by=recent&tipo=hospedagem');
+                    if (!response.ok) {
+                        console.error('Falha ao buscar anúncios:', response.status, await response.text());
+                        renderAnuncios([]);
+                        checarLimiteEPermissao(0);
+                        return;
+                    }
+                    const data = await response.json();
+                    const anuncios = Array.isArray(data) ? data : [];
+                    renderAnuncios(anuncios);
+                    checarLimiteEPermissao(anuncios.length);
+                } catch (e) {
+                    console.error('Erro ao buscar anúncios:', e);
+                    checarLimiteEPermissao(0);
+                            <th>Detalhes</th>
+                        </tr>
+            // Simular dados do usuário logado (substituir por backend/session)
+            window.addEventListener('DOMContentLoaded', () => {
+                fetchAnuncios();
+                // Exemplo: pegar do backend e setar window.userPlano, window.statusPagamento, window.userTipo
+                // window.userPlano = '{{ user_plano }}';
+                // window.statusPagamento = {{ status_pagamento|lower }};
+                // window.userTipo = '{{ user_tipo }}';
+            });
+                    </thead>
+                    <tbody>
+                        <!-- Anúncios serão inseridos aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Substituir localStorage por integração com o backend
+
+// Função para renderizar a tabela de hospedagem
+function renderTabelaHospedagem(anuncios) {
+    const tbody = document.querySelector('#tabelaAnuncios tbody');
+    tbody.innerHTML = '';
+    (Array.isArray(anuncios) ? anuncios : []).forEach(anuncio => {
+        let imgHtml = '';
+        if (Array.isArray(anuncio.imagens) && anuncio.imagens.length > 0) {
+            imgHtml = `<img src='${anuncio.imagens[0]}' alt='Imagem do Quarto' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        } else if (anuncio.imagem_principal) {
+            imgHtml = `<img src='${anuncio.imagem_principal}' alt='Imagem do Quarto' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        } else {
+            imgHtml = `<img src='/static/images/image.png' alt='Imagem do Quarto' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        }
+        tbody.innerHTML += `<tr>
+            <td>${imgHtml}</td>
+            <td>${anuncio.quarto || '-'}</td>
+            <td>R$ ${parseFloat(anuncio.valor).toFixed(2)}</td>
+            <td>${Array.isArray(anuncio.tipos) ? anuncio.tipos.join(', ') : (anuncio.tipo_frota || anuncio.tipo_veiculo || '-')}</td>
+            <td>${anuncio.localidade || '-'}</td>
+            <td>${anuncio.nota || '-'}</td>
+            <td>${Array.isArray(anuncio.beneficios) ? anuncio.beneficios.join(', ') : (anuncio.beneficios || '-')}</td>
+            <td>${anuncio.descricao || '-'}</td>
+            <td>${anuncio.detalhes || '-'}</td>
+            <td><button class="btn btn-sm btn-outline-danger" onclick="excluirAnuncio(${anuncio.id})"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+    });
+}
+
+async function fetchAnunciosHospedagem() {
+    const tbody = document.querySelector('#tabelaAnuncios tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center"><div class="spinner-border text-info"></div></td></tr>';
+    try {
+        const resp = await fetch('/api/v1/anuncios/?tipo=hospedagem');
+        const anuncios = await resp.json();
+        renderTabelaHospedagem(anuncios.reverse());
+        if (!anuncios.length) {
+            tbody.innerHTML = '<tr><td colspan="10" class="text-center text-info">Nenhum anúncio de hospedagem encontrado.</td></tr>';
+        }
+    } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center text-danger">Erro ao carregar anúncios.</td></tr>';
+    }
+}
+
+async function excluirAnuncio(id) {
+    if (!confirm('Excluir este anúncio?')) return;
+    try {
+        const resp = await fetch(`/api/v1/anuncios/${id}`, { method: 'DELETE' });
+        fetchAnunciosHospedagem();
+    } catch (e) {
+        alert('Erro ao excluir anúncio.');
+    }
+}
+
+
+window.addEventListener('DOMContentLoaded', fetchAnunciosHospedagem);
+
+// Benefícios dinâmicos por tipo de anúncio
+const beneficiosPorTipo = {
+    hospedagem: [
+        'Café da manhã','Wi-Fi','Estacionamento','Piscina','Academia',
+        'Ar-condicionado','Pet friendly','Acessibilidade','Serviço de quarto'
+    ],
+    frotista: [
+        'Ar-condicionado','Wi-Fi','Bagageiro','Poltronas reclináveis','TV',
+        'Água mineral','Rastreador','Seguro','Motorista incluso'
+    ],
+    passeio: [
+        'Guia turístico','Ingressos inclusos','Transporte','Lanche','Seguro viagem',
+        'Kit viagem','Fotografia','Brindes'
+    ],
+    viagem: [
+        'Guia turístico','Transporte','Seguro viagem','Hospedagem','Café da manhã',
+        'Kit viagem','Fotografia','Brindes'
+    ],
+    evento: [
+        'Ingressos inclusos','Transporte','Lanche','Brindes','Fotografia',
+        'Acessibilidade','Área VIP','Open bar'
+    ]
+};
+
+function renderBeneficiosOptions() {
+    const tiposSel = Array.from(document.getElementById('tipos').selectedOptions).map(opt => opt.value);
+    let beneficios = new Set();
+    tiposSel.forEach(tipo => {
+        (beneficiosPorTipo[tipo] || []).forEach(b => beneficios.add(b));
+    });
+    if (beneficios.size === 0) beneficios = new Set(beneficiosPorTipo['hospedagem']);
+    const cont = document.getElementById('beneficiosOptions');
+    if (cont) {
+        cont.innerHTML = Array.from(beneficios).map((b, i) => `
+            <input type="checkbox" class="btn-check" id="benef_admin_${i}" value="${b}">
+            <label class="btn btn-outline-secondary btn-sm rounded-pill me-2 mb-2" for="benef_admin_${i}">${b}</label>
+        `).join('');
+    }
+}
+
+document.getElementById('tipos').addEventListener('change', renderBeneficiosOptions);
+// Garante que os benefícios aparecem mesmo se o DOMContentLoaded não disparar corretamente
+setTimeout(renderBeneficiosOptions, 100);
+window.addEventListener('DOMContentLoaded', renderBeneficiosOptions);
+</script>
+{% endblock %}
+
+<input type="hidden" id="userId" value="{{ user_id }}">
+<div class="card mt-4">
+    <div class="card-header bg-primary text-white">Meus Anúncios de Hospedagem</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle" id="tabelaAnuncios">
+                <thead class="table-light">
+                    <tr>
+                        <th>Imagem</th>
+                        <th>Quarto</th>
+                        <th>Valor</th>
+                        <th>Tipo</th>
+                        <th>Localidade</th>
+                        <th>Nota</th>
+                        <th>Benefícios</th>
+                        <th>Descrição</th>
+                        <th>Detalhes</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Anúncios serão inseridos aqui via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

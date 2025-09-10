@@ -1,0 +1,28 @@
+{% extends 'cliente/base_cliente.html' %}
+{% block title %}Colaboradores - Turist{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-users"></i> Colaboradores</h2>
+    <div class="row">
+        {% for colaborador in colaboradores %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ colaborador.full_name or colaborador.username }}</h5>
+                    <p class="card-text">
+                        <strong>Email:</strong> {{ colaborador.email }}<br>
+                        <strong>Tipo:</strong> {{ colaborador.user_type|title }}<br>
+                        <strong>Plano:</strong> {{ colaborador.plano|title }}<br>
+                        <strong>Status:</strong> {% if colaborador.is_active %}Ativo{% else %}Inativo{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">Nenhum colaborador cadastrado.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

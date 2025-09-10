@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Novo Anúncio de Guia/Agência{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Criar Anúncio de Guia/Agência</h2>
+    <form id="formAnuncioGuia">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="nome_guia" class="form-label">Nome do Guia/Agência</label>
+                <input type="text" class="form-control" id="nome_guia" name="nome_guia" required>
+            </div>
+            <div class="col-md-4">
+                <label for="valor" class="form-label">Valor do Serviço (R$)</label>
+                <input type="number" class="form-control" id="valor" name="valor" required min="0" step="0.01">
+            </div>
+            <div class="col-md-4">
+                <label for="descricao" class="form-label">Descrição</label>
+                <input type="text" class="form-control" id="descricao" name="descricao" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <label for="detalhes" class="form-label">Detalhes Adicionais</label>
+                <textarea class="form-control" id="detalhes" name="detalhes" rows="2"></textarea>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-3">Criar Anúncio</button>
+    </form>
+    <div id="mensagemAnuncioGuia" class="mt-2"></div>
+</div>
+<script>
+const anuncios = JSON.parse(localStorage.getItem('anuncios') || '[]');
+document.getElementById('formAnuncioGuia').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const anuncio = {
+        nome: document.getElementById('nome_guia').value,
+        valor: document.getElementById('valor').value,
+        descricao: document.getElementById('descricao').value,
+        detalhes: document.getElementById('detalhes').value,
+        tipo: 'guia'
+    };
+    anuncios.push(anuncio);
+    localStorage.setItem('anuncios', JSON.stringify(anuncios));
+    document.getElementById('formAnuncioGuia').reset();
+    document.getElementById('mensagemAnuncioGuia').innerHTML = '<div class="alert alert-success">Anúncio criado!</div>';
+});
+</script>
+{% endblock %}

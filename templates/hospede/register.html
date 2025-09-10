@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block navbar %}{% endblock %}
+{% block navbar_passeios %}{% endblock %}
+{% block title %}Cadastro de Hóspede - Turist{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    <h2>Cadastro de Empresa</h2>
+    <form method="post" action="/register/hospede" id="formCadastroEmpresa">
+        <div class="mb-3">
+            <label for="username" class="form-label">Nome de Usuário</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+        <div class="mb-3">
+            <label for="full_name" class="form-label">Nome da Empresa</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" required>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        <div class="mb-3">
+            <label for="telefone" class="form-label">Telefone</label>
+            <input type="text" class="form-control" id="telefone" name="telefone" required>
+        </div>
+        <div class="mb-3">
+            <label for="cnpj" class="form-label">CNPJ</label>
+            <input type="text" class="form-control" id="cnpj" name="cnpj" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Senha</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+            <!-- Campos de plano e status_pagamento removidos para cadastro comum -->
+        <button type="submit" class="btn btn-success">Cadastrar</button>
+    </form>
+    <script>
+    document.getElementById('formCadastroEmpresa').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const response = await fetch('/register/hospede', {
+            method: 'POST',
+            body: formData
+        });
+        if (response.ok) {
+            // Redireciona para a página de pagamento com o e-mail
+            window.location.href = `/pagamento_empresa.html?email=${encodeURIComponent(formData.get('email'))}`;
+        } else {
+            const data = await response.json();
+            alert(data.error || 'Erro ao cadastrar.');
+        }
+    });
+    </script>
+</div>
+{% endblock %}

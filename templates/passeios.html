@@ -1,0 +1,173 @@
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2">Gerenciar Passeios</h1>
+            <p class="text-muted">Gerencie todos os seus passeios turísticos</p>
+        </div>
+        <div class="col-auto">
+            <a href="/passeios/novo" class="btn btn-success">
+                <i class="fas fa-plus"></i> Novo Passeio
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter"></i> Filtros
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="filterStatus">
+                                <option value="">Todos</option>
+                                <option value="ativo">Ativo</option>
+                                <option value="inativo">Inativo</option>
+                                <option value="esgotado">Esgotado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Categoria</label>
+                            <select class="form-select" id="filterCategory">
+                                <option value="">Todas</option>
+                                <option value="natureza">Natureza</option>
+                                <option value="aventura">Aventura</option>
+                                <option value="cultural">Cultural</option>
+                                <option value="gastronomico">Gastronômico</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Pesquisar</label>
+                            <input type="text" class="form-control" id="searchPasseios" placeholder="Pesquisar passeios...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary w-100" onclick="applyFilters()">
+                                <i class="fas fa-search"></i> Filtrar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passeios Grid -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-route"></i> Lista de Passeios
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="passeiosTable">
+                            <thead>
+                                <tr>
+                                    <th>Imagem</th>
+                                    <th>Nome</th>
+                                    <th>Preço</th>
+                                    <th>Duração</th>
+                                    <th>Vagas</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <img src="/static/images/passeio1.jpg" alt="Passeio" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <strong>Trilha da Chapada</strong>
+                                        <br>
+                                        <small class="text-muted">Aventura na natureza</small>
+                                    </td>
+                                    <td>R$ 150,00</td>
+                                    <td>4 horas</td>
+                                    <td>15/20</td>
+                                    <td>
+                                        <span class="badge bg-success">Ativo</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" title="Visualizar">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <img src="/static/images/passeio2.jpg" alt="Passeio" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <strong>Passeio de Barco</strong>
+                                        <br>
+                                        <small class="text-muted">Exploração marítima</small>
+                                    </td>
+                                    <td>R$ 200,00</td>
+                                    <td>3 horas</td>
+                                    <td>8/10</td>
+                                    <td>
+                                        <span class="badge bg-warning">Quase esgotado</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" title="Visualizar">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <img src="/static/images/passeio3.jpg" alt="Passeio" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <strong>Cidade Histórica</strong>
+                                        <br>
+                                        <small class="text-muted">Tour cultural</small>
+                                    </td>
+                                    <td>R$ 100,00</td>
+                                    <td>2 horas</td>
+                                    <td>0/25</td>
+                                    <td>
+                                        <span class="badge bg-danger">Esgotado</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" title="Visualizar">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Excluir">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+

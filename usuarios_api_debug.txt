@@ -1,0 +1,12 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100    21  100    21    0     0   1236      0 --:--:-- --:--:-- --:--:--  1312
+HTTP/1.1 500 Internal Server Error
+date: Wed, 27 Aug 2025 12:55:49 GMT
+server: uvicorn
+content-length: 21
+content-type: text/plain; charset=utf-8
+
+Internal Server Error

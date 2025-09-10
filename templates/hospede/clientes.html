@@ -1,0 +1,80 @@
+{% extends "hospede/base_hospede.html" %}
+{% block title %}Hóspedes e Reservas - Turist{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Hóspedes e Reservas</h2>
+    <form class="row g-3 mb-3" id="filtrosForm">
+        <div class="col-md-3">
+            <input type="text" class="form-control" id="filtro_nome" placeholder="Filtrar por nome">
+        </div>
+        <div class="col-md-3">
+            <input type="text" class="form-control" id="filtro_email" placeholder="Filtrar por email">
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="filtro_status">
+                <option value="">Todos os status</option>
+                <option value="aceita">Aceita</option>
+                <option value="recusada">Recusada</option>
+                <option value="pendente">Pendente</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped" id="tabelaHospedes">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Telefone</th>
+                    <th>Quarto</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Status</th>
+                    <th>Código Reserva</th>
+                    <!-- <th>Ações</th> -->
+                </tr>
+            </thead>
+            <tbody id="corpoTabelaHospedes">
+                {% for h in hospedes %}
+                <tr data-nome="{{ h.nome|lower }}" data-email="{{ h.email|lower }}" data-status="{{ h.status|lower }}" data-codigo="{{ h.codigo_reserva }}">
+                    <td>{{ h.nome }}</td>
+                    <td>{{ h.email }}</td>
+                    <td>{{ h.telefone }}</td>
+                    <td>{{ h.quarto }}</td>
+                    <td>{{ h.check_in }}</td>
+                    <td>{{ h.check_out }}</td>
+                    <td>{{ h.status }}</td>
+                    <td>{{ h.codigo_reserva }}</td>
+                    <!-- <td>
+                        <button class="btn btn-danger btn-sm btn-excluir" data-codigo="{{ h.codigo_reserva }}">Excluir</button>
+                    </td> -->
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+document.getElementById('filtrosForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const nome = document.getElementById('filtro_nome').value.trim().toLowerCase();
+    const email = document.getElementById('filtro_email').value.trim().toLowerCase();
+    const status = document.getElementById('filtro_status').value;
+    const linhas = document.querySelectorAll('#corpoTabelaHospedes tr');
+    linhas.forEach(linha => {
+        const ln = linha.getAttribute('data-nome');
+        const le = linha.getAttribute('data-email');
+        const ls = linha.getAttribute('data-status');
+        let mostrar = true;
+        if (nome && !ln.includes(nome)) mostrar = false;
+        if (email && !le.includes(email)) mostrar = false;
+        if (status && ls !== status) mostrar = false;
+        linha.style.display = mostrar ? '' : 'none';
+    });
+});
+// Exclusão automática implementada no backend
+ </script>
+{% endblock %}

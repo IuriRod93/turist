@@ -1,0 +1,30 @@
+<nav class="navbar navbar-dark bg-dark navbar-admin shadow-sm fixed-top" style="min-height:56px;">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/admin/dashboard">
+      <img src="/static/images/turist2.png" alt="Turist" style="height:32px; margin-right:10px;"> <span>Painel Admin</span>
+    </a>
+    <ul class="navbar-nav flex-row ms-auto">
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/relatorios"><i class="fas fa-chart-bar"></i> Relatórios</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/logs"><i class="fas fa-list"></i> Logs</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/usuarios"><i class="fas fa-users"></i> Usuários</a></li>
+      <li class="nav-item mx-2"><a class="nav-link text-white" href="/admin/configuracoes"><i class="fas fa-cog"></i> Configurações</a></li>
+      <li class="nav-item dropdown mx-2">
+        <a class="nav-link dropdown-toggle text-white" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="fas fa-user-shield"></i> Admin
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
+          <li><a class="dropdown-item" href="/admin/logout"><i class="fas fa-sign-out-alt"></i> Sair</a></li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+<style>
+body { background: #f7f8fa; }
+.navbar-admin { z-index: 1050; }
+.admin-content { margin-top: 80px; }
+.card { border-radius: 12px; }
+.card-header { border-radius: 12px 12px 0 0; }
+.shadow-sm { box-shadow: 0 2px 8px rgba(0,0,0,0.07)!important; }
+</style>

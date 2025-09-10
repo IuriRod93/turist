@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil do Usuário</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/turist.css">
+    <!-- CSS específico do perfil -->
+    <link rel="stylesheet" href="/static/css/perfil.css">
+</head>
+<body>
+    <header>
+       <nav>
+           <ul>
+              <li><a href="/">Início</a></li>
+              <li><a href="/dashboard">Dashboard</a></li>
+              <li><a href="/perfil">Perfil</a></li>
+              <li><a href="/logout">Sair</a></li>
+           </ul>
+       </nav>
+    </header>
+    <main>
+       <section class="profile">
+           <h1>Meu Perfil</h1>
+           <div class="profile-container">
+              <div class="profile-picture">
+                  <img src="{{ usuario.avatar_url or '/static/images/avatar.png' }}" alt="Foto de Perfil">
+              </div>
+              <div class="profile-info">
+                  <h2>{{ usuario.full_name or usuario.username }}</h2>
+                  <p>Email: {{ usuario.email }}</p>
+                  <p>Data de Registro: {{ usuario.created_at.strftime('%d/%m/%Y') if usuario.created_at else '' }}</p>
+              </div>
+           </div>
+           <section class="profile-edit">
+                <h3>Editar Perfil</h3>
+                <form action="/api/v1/users/update" method="post" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="name">Nome:</label>
+                        <input type="text" id="name" name="name" value="{{ usuario.full_name or usuario.username }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" value="{{ usuario.email }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-picture">Foto de Perfil:</label>
+                        <input type="file" id="profile-picture" name="profile_picture">
+                    </div>
+                    <button type="submit">Atualizar Perfil</button>
+                </form>
+           </section>
+           <section class="profile-anuncios">
+                <h3>Meus Anúncios</h3>
+                <div class="anuncios-list">
+                    {% for anuncio in usuario.anuncios %}
+                    <div class="card mb-3">
+                        <img src="{{ anuncio.imagem_principal or '/static/images/image.png' }}" class="card-img-top" alt="{{ anuncio.titulo }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ anuncio.titulo }}</h5>
+                            <p class="card-text">{{ anuncio.descricao }}</p>
+                            <p class="card-text"><small class="text-muted">Publicado em {{ anuncio.created_at.strftime('%d/%m/%Y') if anuncio.created_at else '' }}</small></p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Nenhum anúncio publicado ainda.</p>
+                    {% endfor %}
+                </div>
+           </section>
+       </section>
+    </main>
+    <footer>
+       <p>&copy; 2025 Turist. Todos os direitos reservados.</p>
+    </footer>
+    <script src="/static/js/turist.js"></script>
+    <!-- JS específico do perfil -->
+    <script src="/static/js/perfil.js"></script>
+</body>
+</html>

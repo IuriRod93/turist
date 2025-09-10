@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Clientes do Guia{% endblock %}
+{% block content %}
+<div class="container mt-4">
+        <h2>Clientes do Guia</h2>
+        <p>Lista de reservas feitas por clientes para seus passeios/eventos.</p>
+        <div id="tabelaReservasClientesGuia"></div>
+</div>
+<script>
+// Carregar reservas dos clientes do guia
+function carregarReservasClientesGuia() {
+    // O guia_id pode ser recuperado do backend ou sessão, aqui mock como 1
+    const guia_id = 1;
+    fetch(`/api/v1/reservas/guia/${guia_id}`)
+        .then(resp => resp.json())
+        .then(reservas => {
+            let html = '';
+            if (!reservas.length) {
+                html = '<div class="alert alert-info">Nenhuma reserva encontrada.</div>';
+            } else {
+                html = '<table class="table table-bordered"><thead><tr><th>Cliente</th><th>Email</th><th>Passeio</th><th>Data</th><th>Status</th></tr></thead><tbody>';
+                reservas.forEach(r => {
+                    html += `<tr><td>${r.nome_cliente}</td><td>${r.email_cliente}</td><td>${r.passeio_id}</td><td>${r.check_in ? new Date(r.check_in).toLocaleDateString() : '-'}</td><td>${r.status}</td></tr>`;
+                });
+                html += '</tbody></table>';
+            }
+            document.getElementById('tabelaReservasClientesGuia').innerHTML = html;
+        });
+}
+window.addEventListener('DOMContentLoaded', carregarReservasClientesGuia);
+</script>
+{% endblock %}

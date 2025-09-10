@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil do Usuário</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    function setLoginTimeCookie() {
+        var now = Math.floor(Date.now() / 1000);
+        document.cookie = "login_time=" + now + ";path=/";
+    }
+    ["click", "mousemove", "keydown", "scroll", "touchstart"].forEach(function(evt) {
+        window.addEventListener(evt, setLoginTimeCookie);
+    });
+    setLoginTimeCookie();
+    </script>
+    <!-- Navbar escuro fixo no topo (igual ao dashboard) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="/hospede/dashboard">
+                <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+                <span class="text-white fw-bold"></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div style="height: 70px;"></div>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-user"></i> Meu Perfil</h4>
+                    </div>
+                    <div class="card-body" id="dadosUsuario">
+                        {% if usuario %}
+                        <div class="text-center mb-3">
+                            <form id="formFotoPerfil" enctype="multipart/form-data" method="post" style="display:inline-block;">
+                                <label for="fotoPerfilInput" style="cursor:pointer;">
+                                    {% if usuario.avatar_url %}
+                                        <img src="{{ usuario.avatar_url }}" alt="Foto de perfil" class="rounded-circle" width="120" height="120">
+                                    {% else %}
+                                        <img src="/static/images/default_avatar.png" alt="Foto de perfil" class="rounded-circle" width="120" height="120">
+                                    {% endif %}
+                                </label>
+                                <input type="file" id="fotoPerfilInput" name="foto" accept="image/*" style="display:none;">
+                                <button type="submit" class="btn btn-sm btn-outline-primary mt-2">Trocar foto</button>
+                            </form>
+                        </div>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Nome:</strong> {{ usuario.full_name or usuario.username }}</li>
+                            <li class="list-group-item"><strong>Email:</strong> {{ usuario.email }}</li>
+                            <li class="list-group-item"><strong>Tipo de Usuário:</strong> {{ usuario.user_type }}</li>
+                            <li class="list-group-item"><strong>Telefone:</strong> {{ usuario.phone or '-' }}</li>
+                            <li class="list-group-item"><strong>Documento:</strong> {{ usuario.document or '-' }}</li>
+                            <li class="list-group-item"><strong>Plano:</strong> {{ usuario.plano or '-' }}</li>
+                        </ul>
+                        {% else %}
+                        <div class='alert alert-danger'>Não foi possível carregar os dados do perfil.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    // Exemplo: buscar dados do usuário logado via API e exibir
+    async function carregarPerfil() {
+        try {
+            const resp = await fetch('/api/v1/users/me');
+            if (!resp.ok) throw new Error('Erro ao buscar dados do usuário');
+            const user = await resp.json();
+            document.getElementById('dadosUsuario').innerHTML = `
+                <div class="text-center mb-3">
+                    <form id="formFotoPerfil" enctype="multipart/form-data" method="post" style="display:inline-block; min-height:220px;">
+                        <div class="position-relative d-flex flex-column align-items-center mb-3" style="height:160px;">
+                            <img id="imgFotoPerfil" src='${user.avatar_url ? user.avatar_url : '/static/images/default_avatar.png'}' alt='Foto de perfil' class='rounded-circle border border-2' width='140' height='140' style='object-fit:cover; box-shadow:0 0 8px #aaa; margin-bottom:10px;'>
+                        </div>
+                        <input type="file" id="fotoPerfilInput" name="foto" accept="image/*" style="display:none;">
+                        <div class="d-flex justify-content-center gap-2 mb-2">
+                            <button type="button" id="btnAlterarFoto" class="btn btn-primary"><i class="fas fa-camera"></i> Alterar foto</button>
+                            <button type="submit" class="btn btn-success">Salvar nova foto</button>
+                        </div>
+                    </form>
+                </div>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Nome:</strong> ${user.full_name || user.username}</li>
+                    <li class="list-group-item"><strong>Email:</strong> ${user.email}</li>
+                    <li class="list-group-item"><strong>Tipo de Usuário:</strong> ${user.user_type}</li>
+                    <li class="list-group-item"><strong>Telefone:</strong> ${user.phone || '-'} </li>
+                    <li class="list-group-item"><strong>Documento:</strong> ${user.document || '-'} </li>
+                    <li class="list-group-item"><strong>Plano:</strong> ${user.plano || '-'} </li>
+                </ul>
+            `;
+            bindFotoPerfilForm();
+        } catch (e) {
+            document.getElementById('dadosUsuario').innerHTML = `<div class='alert alert-danger'>Não foi possível carregar os dados do perfil.</div>`;
+        }
+    }
+    function bindFotoPerfilForm() {
+        const form = document.getElementById('formFotoPerfil');
+        const img = document.getElementById('imgFotoPerfil');
+        const input = document.getElementById('fotoPerfilInput');
+        const btnAlterarFoto = document.getElementById('btnAlterarFoto');
+        if (btnAlterarFoto && input) {
+            btnAlterarFoto.onclick = function(e) {
+                e.preventDefault();
+                input.value = null; // Limpa seleção anterior
+                setTimeout(() => input.click(), 100); // Garante que o seletor abre
+            };
+        }
+        if (img && input) {
+            // Preview da imagem selecionada
+            input.onchange = function() {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            };
+        }
+        if (form) {
+            form.onsubmit = async function(e) {
+                e.preventDefault();
+                if (!input.files.length) return alert('Selecione uma foto!');
+                const formData = new FormData();
+                formData.append('foto', input.files[0]);
+                try {
+                    const resp = await fetch('/api/v1/users/avatar', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    if (!resp.ok) throw new Error('Erro ao enviar foto');
+                    alert('Foto atualizada com sucesso!');
+                    carregarPerfil();
+                } catch (err) {
+                    alert('Erro ao atualizar foto de perfil.');
+                }
+            };
+        }
+    }
+    carregarPerfil();
+    </script>
+</body>
+</html>

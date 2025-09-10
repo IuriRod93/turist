@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}Novo Anúncio de Frotista{% endblock %}
+{% block content %}
+<!-- Navbar padrão dashboard hóspede -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/hospede/dashboard">
+            <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+            <span class="text-white fw-bold"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNavDropdown">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/"><i class="fas fa-hotel"></i>Hospedagens</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/frotistas"><i class="fas fa-bus"></i>Frotistas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/anuncios/guia"><i class="fas fa-user-tie"></i>Guia</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/perfil.html"><i class="fas fa-user"></i>Perfil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white d-flex align-items-center gap-1" href="/hospede/login.html"><i class="fas fa-sign-out-alt"></i>Sair</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div style="height: 70px;"></div>
+<div class="container mt-4">
+    <h2 class="mb-4">Anuncie sua Frota para Aluguel</h2>
+    <form id="formAnuncioFrotista" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm border">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="nome_frota" class="form-label">Nome da Frota</label>
+                <input type="text" class="form-control" id="nome_frota" name="nome_frota" required>
+            </div>
+            <div class="col-md-4">
+                <label for="valor" class="form-label">Valor do Aluguel (R$)</label>
+                <input type="number" class="form-control" id="valor" name="valor" required min="0" step="0.01">
+            </div>
+            <div class="col-md-4">
+                <label for="localidade" class="form-label">Localidade</label>
+                <input type="text" class="form-control" id="localidade" name="localidade" required>
+            </div>
+        </div>
+        <hr>
+        <h5 class="mt-3">Informações do Veículo</h5>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label for="tipo_veiculo" class="form-label">Tipo</label>
+                <select class="form-control" id="tipo_veiculo" name="tipo_veiculo" required>
+                    <option value="">Selecione</option>
+                    <option value="Carro">Carro</option>
+                    <option value="Van">Van</option>
+                    <option value="Ônibus">Ônibus</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="marca" class="form-label">Marca</label>
+                <input type="text" class="form-control" id="marca" name="marca" required>
+            </div>
+            <div class="col-md-3">
+                <label for="modelo" class="form-label">Modelo</label>
+                <input type="text" class="form-control" id="modelo" name="modelo" required>
+            </div>
+            <div class="col-md-3">
+                <label for="ano" class="form-label">Ano</label>
+                <input type="number" class="form-control" id="ano" name="ano" min="1980" max="2100" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label for="tipos" class="form-label">Tipo(s) do Anúncio</label>
+                <select class="form-select" id="tipos" name="tipos" multiple required>
+                    <option value="hospedagem">Hospedagem</option>
+                    <option value="frotista">Frotista</option>
+                    <option value="passeio">Passeio</option>
+                    <option value="viagem">Viagem</option>
+                    <option value="evento">Evento</option>
+                </select>
+                <small class="form-text text-muted">Segure Ctrl (ou Cmd) para selecionar mais de um.</small>
+            </div>
+        </div>
+            <div class="col-md-3">
+                <label for="capacidade" class="form-label">Capacidade (lugares)</label>
+                <input type="number" class="form-control" id="capacidade" name="capacidade" min="1" required>
+            </div>
+            <div class="col-md-3">
+                <label for="cor" class="form-label">Cor</label>
+                <input type="text" class="form-control" id="cor" name="cor">
+            </div>
+            <div class="col-md-3">
+                <label for="placa" class="form-label">Placa (opcional)</label>
+                <input type="text" class="form-control" id="placa" name="placa">
+            </div>
+            <div class="col-md-3">
+                <label for="opcionais" class="form-label">Opcionais</label>
+                <input type="text" class="form-control" id="opcionais" name="opcionais" placeholder="Ar, Wi-Fi, TV, etc">
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <label for="imagem_principal" class="form-label">Imagem Principal</label>
+                <input type="file" class="form-control" id="imagem_principal" name="imagem_principal" accept="image/*">
+            </div>
+            <div class="col-md-6">
+                <label for="whatsapp_contato" class="form-label">WhatsApp para Contato</label>
+                <input type="text" class="form-control" id="whatsapp_contato" name="whatsapp_contato" placeholder="Ex: 55999999999" required>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <label for="nota_avaliacao" class="form-label">Nota de Avaliação</label>
+                <select class="form-control" id="nota_avaliacao" name="nota_avaliacao" required>
+                    <option value="">Selecione</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label for="beneficios" class="form-label">Benefícios para o Cliente</label>
+                <input type="text" class="form-control" id="beneficios" name="beneficios" placeholder="Ex: Motorista incluso, seguro, rastreador, manutenção 24h, etc." required>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-4 w-100">Criar Anúncio</button>
+    </form>
+    <div id="mensagemAnuncioFrotista" class="mt-2"></div>
+    <hr class="my-4">
+    <h4 class="mb-3">Meus Anúncios de Frota</h4>
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white"><i class="fas fa-bus"></i> Meus Anúncios de Frota</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="tabelaFrotista">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Imagem</th>
+                            <th>Nome da Frota</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Ano</th>
+                            <th>Capacidade</th>
+                            <th>Cor</th>
+                            <th>Placa</th>
+                            <th>Opcionais</th>
+                            <th>Localidade</th>
+                            <th>Nota</th>
+                            <th>Benefícios</th>
+                            <th>Detalhes</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Anúncios serão inseridos aqui via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+// Função para criar o card do anúncio
+
+function renderTabelaFrotista(anuncios) {
+    const tbody = document.querySelector('#tabelaFrotista tbody');
+    tbody.innerHTML = '';
+    (Array.isArray(anuncios) ? anuncios : []).forEach(anuncio => {
+        let imgHtml = '';
+        if (Array.isArray(anuncio.imagens) && anuncio.imagens.length > 0) {
+            imgHtml = `<img src='${anuncio.imagens[0]}' alt='Imagem da Frota' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        } else if (anuncio.imagem_principal) {
+            imgHtml = `<img src='${anuncio.imagem_principal}' alt='Imagem da Frota' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        } else {
+            imgHtml = `<img src='/static/images/image.png' alt='Imagem da Frota' class='rounded shadow-sm' style='max-width:90px;max-height:70px;object-fit:cover;'>`;
+        }
+        tbody.innerHTML += `<tr>
+            <td>${imgHtml}</td>
+            <td>${anuncio.quarto || anuncio.nome_frota || '-'}</td>
+            <td>R$ ${parseFloat(anuncio.valor).toFixed(2)}</td>
+            <td>${anuncio.tipo_frota || anuncio.tipo_veiculo || '-'}</td>
+            <td>${anuncio.marca || '-'}</td>
+            <td>${anuncio.modelo || '-'}</td>
+            <td>${anuncio.ano || '-'}</td>
+            <td>${anuncio.capacidade || '-'}</td>
+            <td>${anuncio.cor || '-'}</td>
+            <td>${anuncio.placa || '-'}</td>
+            <td>${anuncio.opcionais || '-'}</td>
+            <td>${anuncio.localidade || '-'}</td>
+            <td>${anuncio.nota || '-'}</td>
+            <td>${Array.isArray(anuncio.beneficios) ? anuncio.beneficios.join(', ') : (anuncio.beneficios || '-')}</td>
+            <td>${anuncio.detalhes || '-'}</td>
+            <td><button class="btn btn-sm btn-outline-danger" onclick="showConfirmModal(${anuncio.id})"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+    });
+}
+
+// Modal de confirmação animado para exclusão
+function showConfirmModal(anuncioId) {
+    let modal = document.getElementById('modalConfirmExclusao');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modalConfirmExclusao';
+        modal.innerHTML = `
+        <div style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.35);z-index:9999;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s;">
+            <div style="background:#fff;padding:2rem 2.5rem;border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,0.18);text-align:center;min-width:320px;animation:popIn 0.3s;">
+                <div style="font-size:2.5rem;color:#dc3545;"><i class='fas fa-exclamation-triangle'></i></div>
+                <h5 class="mt-2 mb-3">Deseja realmente excluir este anúncio?</h5>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-danger" id="btnConfirmaExclusao">Sim, excluir</button>
+                    <button class="btn btn-secondary" id="btnCancelaExclusao">Cancelar</button>
+                </div>
+            </div>
+        </div>
+        <style>
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        @keyframes popIn { 0% { transform:scale(0.8); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+        </style>
+        `;
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    document.getElementById('btnConfirmaExclusao').onclick = function() {
+        excluirAnuncioFrotista(anuncioId);
+        modal.style.display = 'none';
+    };
+    document.getElementById('btnCancelaExclusao').onclick = function() {
+        modal.style.display = 'none';
+    };
+}
+
+async function excluirAnuncioFrotista(anuncioId) {
+    try {
+        await fetch(`/api/v1/anuncios/${anuncioId}`, { method: 'DELETE' });
+        renderizarAnunciosFrotista();
+    } catch (e) {
+        alert('Erro ao excluir anúncio.');
+    }
+}
+
+async function renderizarAnunciosFrotista() {
+    const tbody = document.querySelector('#tabelaFrotista tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="15" class="text-center"><div class="spinner-border text-info"></div></td></tr>';
+    try {
+    const resp = await fetch('/api/v1/anuncios/frotistas');
+        const anuncios = await resp.json();
+        renderTabelaFrotista(anuncios.reverse());
+        if (!anuncios.length) {
+            tbody.innerHTML = '<tr><td colspan="15" class="text-center text-info">Nenhum anúncio de frota encontrado.</td></tr>';
+        }
+    } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="15" class="text-center text-danger">Erro ao carregar anúncios.</td></tr>';
+    }
+}
+
+window.addEventListener('DOMContentLoaded', renderizarAnunciosFrotista);
+
+document.getElementById('formAnuncioFrotista').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData();
+    formData.append('quarto', document.getElementById('nome_frota').value);
+    formData.append('valor', document.getElementById('valor').value);
+    formData.append('localidade', document.getElementById('localidade').value);
+    formData.append('descricao', document.getElementById('descricao')?.value || '-');
+    formData.append('detalhes', document.getElementById('detalhes')?.value || '-');
+    const tipoFrotaValue = document.getElementById('tipo_veiculo').value;
+    formData.append('tipo_frota', tipoFrotaValue);
+    formData.append('tipo_veiculo', tipoFrotaValue); // redundante para garantir compatibilidade backend
+    formData.append('marca', document.getElementById('marca').value);
+    formData.append('modelo', document.getElementById('modelo').value);
+    formData.append('ano', document.getElementById('ano').value);
+    formData.append('capacidade', document.getElementById('capacidade').value);
+    formData.append('cor', document.getElementById('cor').value);
+    formData.append('placa', document.getElementById('placa').value);
+    formData.append('opcionais', document.getElementById('opcionais').value);
+    formData.append('link_contato', 'https://wa.me/' + document.getElementById('whatsapp_contato').value.replace(/\D/g, ''));
+    // Nota como float
+    const nota = parseFloat(document.getElementById('nota_avaliacao').value);
+    formData.append('nota', isNaN(nota) ? '5' : String(nota));
+    // Benefícios como array de strings
+    const beneficiosStr = document.getElementById('beneficios').value;
+    const beneficiosArr = beneficiosStr.split(',').map(b => b.trim()).filter(Boolean);
+    formData.append('beneficios', JSON.stringify(beneficiosArr));
+    // Adiciona tipos selecionados, sempre incluindo 'frotista'
+    let tiposSel = Array.from(document.getElementById('tipos').selectedOptions).map(opt => opt.value);
+    if (!tiposSel.includes('frotista')) tiposSel.push('frotista');
+    formData.append('tipos', JSON.stringify(tiposSel));
+    if (document.getElementById('imagem_principal').files[0]) {
+        formData.append('imagem_principal', document.getElementById('imagem_principal').files[0]);
+    }
+    try {
+        const resp = await fetch('/api/v1/anuncios/', {
+            method: 'POST',
+            body: formData
+        });
+        if (resp.ok) {
+            form.reset();
+            document.getElementById('mensagemAnuncioFrotista').innerHTML = '<div class="alert alert-success">Anúncio criado!</div>';
+            renderizarAnunciosFrotista();
+        } else {
+            let erro = 'Erro ao criar anúncio.';
+            try { erro = (await resp.json()).detail || erro; } catch {}
+            document.getElementById('mensagemAnuncioFrotista').innerHTML = `<div class="alert alert-danger">Erro: ${erro}</div>`;
+        }
+    } catch (e) {
+        document.getElementById('mensagemAnuncioFrotista').innerHTML = '<div class="alert alert-danger">Erro ao criar anúncio.</div>';
+    }
+});
+    </script>
+    <script src="/static/js/anuncios_meus_filtro.js"></script>
+{% endblock %}

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Turist - Sistema de Gestão Turística{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/turist.css">
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: linear-gradient(120deg, #f6f8fc 0%, #eaf1fb 100%);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #111 !important;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+        .navbar .nav-link, .navbar .navbar-brand span {
+            color: #fff !important;
+        }
+        .navbar .nav-link.active, .navbar .nav-link:hover {
+            color: #1976d2 !important;
+        }
+        .navbar-brand span {
+            color: #1976d2;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .nav-link {
+            color: #222 !important;
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+        .nav-link.active, .nav-link:hover {
+            color: #1976d2 !important;
+        }
+        .footer {
+            background: #f6f8fc;
+            color: #222;
+            border-top: 1px solid #e0e0e0;
+        }
+        .card {
+            border-radius: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+            border: none;
+        }
+        .btn-primary {
+            background: #1976d2 !important;
+            border-color: #1976d2 !important;
+            font-weight: 600;
+        }
+        .btn-success {
+            background: #43b581 !important;
+            border-color: #43b581 !important;
+        }
+        .badge {
+            font-size: .95rem;
+            border-radius: 8px;
+        }
+        .modal-content {
+            border-radius: 18px;
+        }
+        .tema-escuro {
+            background: #181a1b !important;
+            color: #e0e0e0 !important;
+        }
+        .tema-escuro .card, .tema-escuro .table, .tema-escuro .modal-content, .tema-escuro .bg-light, .tema-escuro .footer, .tema-escuro .navbar, .tema-escuro .dropdown-menu {
+            background: #23272b !important;
+            color: #e0e0e0 !important;
+        }
+        .tema-escuro .btn-primary, .tema-claro .btn-primary {
+            background: #1976d2 !important;
+            border-color: #1976d2 !important;
+        }
+        .tema-escuro .navbar, .tema-escuro .navbar-dark {
+            background: #23272b !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<script>
+// Aplica tema salvo em todas as páginas
+function aplicarTemaGlobal() {
+    const tema = localStorage.getItem('temaPainel') || 'claro';
+    const cor = localStorage.getItem('corPrimariaPainel') || '#1976d2';
+    document.body.classList.remove('tema-claro', 'tema-escuro');
+    document.body.classList.add('tema-' + tema);
+    document.documentElement.style.setProperty('--cor-primaria', cor);
+}
+aplicarTemaGlobal();
+window.addEventListener('storage', aplicarTemaGlobal);
+</script>
+    {% block navbar %}
+    <!-- Navbar clara fixa no topo -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <img src="/static/images/turist.jpeg" alt="" width="40" height="40" class="me-2 rounded-circle">
+                <span></span>
+            </a>
+        </div>
+    </nav>
+    <div style="height: 70px;"></div>
+    {% endblock %}
+                    </li>
+                    {# Notificações Guia removidas para evitar pontos pretos #}
+</body>
+{% if user_tipo == 'guia' or user_tipo == 'agencia' %}
+        {% include 'guia/modal_notificacoes.html' %}
+{% endif %}
+<script>
+// Modal de notificações
+function abrirModalNotificacoesGuia(e) {
+    e.preventDefault();
+    carregarNotificacoesGuia();
+    const modal = new bootstrap.Modal(document.getElementById('modalNotificacoesGuia'));
+    modal.show();
+}
+// Carregar notificações de reservas
+async function carregarNotificacoesGuia() {
+    const lista = document.getElementById('listaNotificacoesGuia');
+    if (!lista) return;
+    try {
+        const guia_id = 1; // mock, ideal pegar do backend/session
+        const resp = await fetch(`/api/v1/reservas/guia/${guia_id}`);
+        if (!resp.ok) { lista.innerHTML = '<div class="alert alert-danger">Erro ao buscar notificações.</div>'; return; }
+        const reservas = await resp.json();
+        if (!reservas.length) {
+            lista.innerHTML = '<div class="alert alert-info">Nenhuma notificação de reserva.</div>';
+            return;
+        }
+        let html = '<ul class="list-group">';
+        reservas.forEach(r => {
+            html += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                <span><b>${r.nome_cliente}</b> fez uma reserva para o passeio <b>${r.passeio_id}</b>.<br><small>Status: ${r.status}</small></span>
+                <span class="badge bg-primary rounded-pill">${r.status}</span>
+            </li>`;
+        });
+        html += '</ul>';
+        lista.innerHTML = html;
+    } catch {
+        lista.innerHTML = '<div class="alert alert-danger">Erro ao buscar notificações.</div>';
+    }
+}
+// Atualiza badge de notificações (sino)
+async function atualizarBadgeNotificacoesGuia() {
+    const badge = document.getElementById('badgeNotificacoesGuia');
+    if (!badge) return;
+    try {
+        const guia_id = 1;
+        const resp = await fetch(`/api/v1/reservas/guia/${guia_id}`);
+        if (!resp.ok) return;
+        const reservas = await resp.json();
+        const pendentes = reservas.filter(r => r.status === 'pendente').length;
+        if (pendentes > 0) {
+            badge.textContent = pendentes;
+            badge.classList.remove('d-none');
+        } else {
+            badge.classList.add('d-none');
+        }
+    } catch {}
+}
+if (window.location.pathname.startsWith('/guia')) {
+    atualizarBadgeClientesGuia();
+    atualizarBadgeNotificacoesGuia();
+    setInterval(atualizarBadgeClientesGuia, 20000);
+    setInterval(atualizarBadgeNotificacoesGuia, 20000);
+}
+</script>
+</body>
+<script>
+// Atualiza badge de reservas pendentes no botão Clientes do guia
+async function atualizarBadgeClientesGuia() {
+    const badge = document.getElementById('badgeClientesGuia');
+    if (!badge) return;
+    try {
+        const guia_id = 1; // mock, ideal pegar do backend/session
+        const resp = await fetch(`/api/v1/reservas/guia/${guia_id}`);
+        if (!resp.ok) return;
+        const reservas = await resp.json();
+        const pendentes = reservas.filter(r => r.status === 'pendente').length;
+        if (pendentes > 0) {
+            badge.textContent = pendentes;
+            badge.classList.remove('d-none');
+        } else {
+            badge.classList.add('d-none');
+        }
+    } catch {}
+}
+if (window.location.pathname.startsWith('/guia')) {
+    atualizarBadgeClientesGuia();
+    setInterval(atualizarBadgeClientesGuia, 20000);
+}
+</script>
+                    <!-- ...fim do menu... -->
+                    {# Notificações Hospede removidas para evitar pontos pretos #}
+                    <!-- Botão de usuário removido do canto esquerdo abaixo do navbar -->
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer text-center text-lg-start mt-5">
+        <div class="text-center p-3">
+            © 2025 Turist - Sistema de Gestão Turística<br>
+            <small>Desenvolvido por IROD TI</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="/static/js/turist.js"></script>
+    {% if user_tipo == 'guia' %}
+    <script src="/static/js/passeios_guia.js"></script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+                    {% if user_tipo == 'guia' %}
+                        {% include 'guia/modais_passeios.html' %}
+                    {% endif %}
+</body>
+</html>

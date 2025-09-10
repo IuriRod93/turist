@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Relatórios do Colaborador - Turist{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Relatórios Completos</h2>
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-4">
+            <label for="tipo_anuncio" class="form-label">Tipo de Anúncio</label>
+            <select name="tipo_anuncio" id="tipo_anuncio" class="form-select">
+                <option value="">Todos</option>
+                <option value="hospedagem">Hospedagem</option>
+                <option value="frotista">Frotista</option>
+                <option value="passeio">Passeio</option>
+                <option value="guia">Guia</option>
+                <option value="agencia">Agência</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="status_pagamento" class="form-label">Status do Pagamento</label>
+            <select name="status_pagamento" id="status_pagamento" class="form-select">
+                <option value="">Todos</option>
+                <option value="pago">Pago</option>
+                <option value="pendente">Pendente</option>
+                <option value="cancelado">Cancelado</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary w-50">Filtrar</button>
+            <button type="button" class="btn btn-success w-50" onclick="exportarExcel()">Exportar Excel</button>
+        </div>
+    </form>
+    <h4>Movimentações</h4>
+    <div class="mb-3">
+        <strong>Total de Reservas:</strong> {{ reservas|length }}<br>
+        <strong>Total de Veículos:</strong> {{ veiculos|length }}<br>
+        <strong>Total de Passeios:</strong> {{ passeios|length }}<br>
+        <strong>Total de Anúncios:</strong> {{ anuncios|length }}<br>
+        <strong>Total de Notificações:</strong> {{ notificacoes|length }}
+    </div>
+    <h4 class="mt-4">Relatório Financeiro</h4>
+    <div class="mb-3">
+        <strong>Total Financeiro Recebido:</strong> R$ {{ '%.2f' % total_financeiro }}
+    </div>
+    <div class="card mb-4">
+        <div class="card-header">Financeiro por Anúncio/Cliente</div>
+        <div class="card-body">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        <th>Anúncio</th>
+                        <th>Cliente</th>
+                        <th>Recebido</th>
+                        <th>Pendente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in financeiro_detalhado %}
+                    <tr>
+                        <td>{{ item.anuncio }}</td>
+                        <td>{{ item.cliente }}</td>
+                        <td>R$ {{ '%.2f' % item.recebido }}</td>
+                        <td>R$ {{ '%.2f' % item.pendente }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <h5 class="mt-4">Reservas</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm">
+            <thead><tr><th>ID</th><th>Cliente</th><th>Status</th><th>Valor Pago</th><th>Check-in</th><th>Check-out</th></tr></thead>
+            <tbody>
+                {% for r in reservas %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.cliente_id }}</td>
+                    <td>{{ r.status }}</td>
+                    <td>R$ {{ r.valor_pago or '-' }}</td>
+                    <td>{{ r.check_in }}</td>
+                    <td>{{ r.check_out }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">Nenhuma reserva encontrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <!-- Adicione mais tabelas ou gráficos conforme necessário -->
+<script>
+function exportarExcel() {
+    window.location.href = '/hospede/relatorios/export?tipo_anuncio=' + document.getElementById('tipo_anuncio').value + '&status_pagamento=' + document.getElementById('status_pagamento').value;
+}
+</script>
+</div>
+{% endblock %}

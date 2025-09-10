@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Painel do Frotista - Turist{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h2">Painel do Frotista</h1>
+    <p class="text-muted">Gerencie seus veículos, itinerários e divulgue passeios.</p>
+    <a href="/frotista/veiculos/novo" class="btn btn-success mb-3">Novo Veículo</a>
+    <a href="/passeios/novo" class="btn btn-primary mb-3">Novo Passeio</a>
+
+    <!-- Bloco de cards de Veículos (formato cliente) -->
+    <div class="row" id="listaVeiculosFrotista">
+        {% for veiculo in veiculos %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ veiculo.foto or '/static/images/image.png' }}" class="card-img-top" alt="{{ veiculo.modelo }}">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-1">{{ veiculo.modelo }}</h5>
+                    <small class="text-muted">Capacidade: {{ veiculo.capacidade }}</small>
+                    <p class="card-text mt-2">{{ veiculo.tipo }}</p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <strong class="text-primary fs-5">Placa: {{ veiculo.placa }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Bloco de cards de Passeios do Frotista (formato cliente) -->
+    <div class="row" id="listaPasseiosFrotista">
+        {% for passeio in passeios %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <img src="{{ passeio.imagem_principal or '/static/images/image.png' }}" class="card-img-top" alt="{{ passeio.titulo }}">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title mb-1">{{ passeio.titulo }}</h5>
+                    <small class="text-muted">{{ passeio.local_encontro }}</small>
+                    <p class="card-text mt-2">{{ passeio.descricao }}</p>
+                    <div class="mb-2">{% if passeio.incluso %}{% for b in passeio.incluso[:4] %}<span class="badge rounded-pill text-bg-light border me-1">{{ b }}</span>{% endfor %}{% endif %}</div>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <strong class="text-primary fs-5">R$ {{ passeio.preco_base }}</strong>
+                        <a href="https://wa.me/{{ passeio.whatsapp_contato }}" class="btn btn-success" target="_blank"><i class="fab fa-whatsapp"></i> Contato</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+<!-- Modal Ver Passeios -->
+<div class="modal fade" id="modalVerPasseios" tabindex="-1" aria-labelledby="modalVerPasseiosLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalVerPasseiosLabel">Meus Passeios</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div id="listaPasseiosGuiaModal">
+          <!-- Passeios serão carregados via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Novo Passeio -->
+<div class="modal fade" id="modalNovoPasseio" tabindex="-1" aria-labelledby="modalNovoPasseioLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalNovoPasseioLabel">Novo Passeio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formNovoPasseioGuia">
+          <div class="mb-3">
+            <label for="tituloPasseio" class="form-label">Título</label>
+            <input type="text" class="form-control" id="tituloPasseio" required>
+          </div>
+          <div class="mb-3">
+            <label for="descricaoPasseio" class="form-label">Descrição</label>
+            <textarea class="form-control" id="descricaoPasseio" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="precoPasseio" class="form-label">Preço Base (R$)</label>
+            <input type="number" class="form-control" id="precoPasseio" min="0" step="0.01" required>
+          </div>
+          <div class="mb-3">
+            <label for="localEncontroPasseio" class="form-label">Local de Encontro</label>
+            <input type="text" class="form-control" id="localEncontroPasseio">
+          </div>
+          <div class="mb-3">
+            <label for="dataPasseio" class="form-label">Data do Passeio</label>
+            <input type="date" class="form-control" id="dataPasseio">
+          </div>
+          <button type="submit" class="btn btn-success">Registrar Passeio</button>
+        </form>
+        <div id="mensagemNovoPasseioGuia" class="mt-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function abrirModalVerPasseios(e){
+  e.preventDefault();
+  const modal = new bootstrap.Modal(document.getElementById('modalVerPasseios'));
+  carregarPasseiosGuiaModal();
+  modal.show();
+}
+function abrirModalNovoPasseio(e){
+  e.preventDefault();
+  const modal = new bootstrap.Modal(document.getElementById('modalNovoPasseio'));
+  document.getElementById('formNovoPasseioGuia').reset();
+  document.getElementById('mensagemNovoPasseioGuia').innerHTML = '';
+  modal.show();
+}
+function carregarPasseiosGuiaModal(){
+  // Exemplo: buscar passeios do guia via API ou localStorage
+  // Aqui apenas exemplo estático
+  const lista = document.getElementById('listaPasseiosGuiaModal');
+  lista.innerHTML = '<div class="alert alert-info">Nenhum passeio cadastrado.</div>';
+}
+document.getElementById('formNovoPasseioGuia')?.addEventListener('submit', function(e){
+  e.preventDefault();
+  // Aqui você pode fazer um POST para a API ou salvar localmente
+  document.getElementById('mensagemNovoPasseioGuia').innerHTML = '<div class="alert alert-success">Passeio registrado com sucesso!</div>';
+});
+</script>

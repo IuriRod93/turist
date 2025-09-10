@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block navbar %}
+  {% include "admin/navbar.html" %}
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h2 style="margin-top:80px;">Configurações do Sistema</h2>
+  <p>Página de configurações do painel admin. Personalize temas, parâmetros e preferências do sistema aqui.</p>
+  <div class="card p-4 shadow-sm" style="max-width:500px;">
+    <h5 class="mb-3">Tema do Painel</h5>
+    <div class="mb-3">
+      <label class="form-label">Escolha o tema:</label><br>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="tema" id="temaClaro" value="claro">
+        <label class="form-check-label" for="temaClaro">Claro</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="tema" id="temaEscuro" value="escuro">
+        <label class="form-check-label" for="temaEscuro">Escuro</label>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label for="corPrimaria" class="form-label">Cor primária do sistema:</label>
+      <input type="color" id="corPrimaria" value="#1976d2" style="width: 50px; height: 34px; border: none;">
+    </div>
+    <button class="btn btn-primary" onclick="salvarConfiguracoes()">Salvar Preferências</button>
+    <span id="msgConfig" class="ms-3"></span>
+  </div>
+</div>
+<script>
+// Aplica tema salvo
+function aplicarTema() {
+  const tema = localStorage.getItem('temaPainel') || 'claro';
+  const cor = localStorage.getItem('corPrimariaPainel') || '#1976d2';
+  document.body.classList.remove('tema-claro', 'tema-escuro');
+  document.body.classList.add('tema-' + tema);
+  document.documentElement.style.setProperty('--cor-primaria', cor);
+  document.getElementById('temaClaro').checked = tema === 'claro';
+  document.getElementById('temaEscuro').checked = tema === 'escuro';
+  document.getElementById('corPrimaria').value = cor;
+}
+function salvarConfiguracoes() {
+  const tema = document.getElementById('temaClaro').checked ? 'claro' : 'escuro';
+  const cor = document.getElementById('corPrimaria').value;
+  localStorage.setItem('temaPainel', tema);
+  localStorage.setItem('corPrimariaPainel', cor);
+  aplicarTema();
+  document.getElementById('msgConfig').innerText = 'Preferências salvas!';
+  setTimeout(()=>document.getElementById('msgConfig').innerText='', 2000);
+}
+window.addEventListener('DOMContentLoaded', aplicarTema);
+</script>
+<style>
+:root {
+  --cor-primaria: #1976d2;
+}
+.tema-escuro {
+  background: #181a1b !important;
+  color: #e0e0e0 !important;
+}
+.tema-escuro .card, .tema-escuro .table, .tema-escuro .modal-content {
+  background: #23272b !important;
+  color: #e0e0e0 !important;
+}
+.tema-escuro .btn-primary {
+  background: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria) !important;
+}
+.tema-claro .btn-primary {
+  background: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria) !important;
+}
+.btn-primary {
+  background: var(--cor-primaria) !important;
+  border-color: var(--cor-primaria) !important;
+}
+</style>
+</div>
+{% endblock %}

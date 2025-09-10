@@ -1,0 +1,328 @@
+
+{% extends 'base.html' %}
+{% block navbar %}
+  {% include "admin/navbar.html" %}
+{% endblock %}
+{% block content %}
+<style>
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: auto;
+  background: rgba(0,0,0,0.4);
+}
+.modal.show {
+  display: block !important;
+}
+/* Modal centralizado e padronizado */
+.modal-content {
+  background: #fff;
+  color: #222;
+  margin: 10% auto;
+  padding: 30px 40px;
+  border-radius: 10px;
+  width: 350px;
+  max-width: 98vw;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  position: relative;
+  animation: modalFadeIn 0.2s;
+  top: 0;
+  text-align: left;
+}
+@media (max-width: 500px) {
+  .modal-content { width: 98vw; padding: 15px 5px; }
+}
+@keyframes modalFadeIn {
+  from { transform: translateY(-40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-anuncios-table img {
+  width: 60px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+</style>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:80px;">
+  <h2>Usuários do Sistema</h2>
+  <button class="btn btn-success" onclick="abrirModalNovoUsuario()">Novo Usuário</button>
+</div>
+{% if error %}<div style="color:red">{{ error }}</div>{% endif %}
+<table class="table table-bordered table-hover mt-5">
+    <thead class="table-light">
+      <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Tipo</th>
+        <th>Plano</th>
+        <th>Dias de acesso</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="usuarios-tbody"></tbody>
+</table>
+
+<!-- Modal Detalhes Anúncios -->
+<div id="modalDetalhesAnuncios" class="modal">
+  <div class="modal-content" style="width:600px;max-width:98vw;">
+    <h2 style="margin-bottom:20px;">Detalhes dos Anúncios</h2>
+    <div id="detalhes-anuncios-list"></div>
+    <div style="text-align:right;margin-top:20px;">
+      <button type="button" class="btn btn-secondary" onclick="fecharModal('modalDetalhesAnuncios')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Novo Usuário -->
+<div id="modalNovoUsuario" class="modal">
+  <div class="modal-content">
+    <h2 style="margin-bottom:20px;">Novo Usuário</h2>
+  <form id="formNovoUsuario" onsubmit="event.preventDefault(); criarUsuario(); return false;">
+      <input type="text" name="nome" id="novo_nome" class="form-control mb-2" placeholder="Nome" required>
+      <input type="email" name="email" id="novo_email" class="form-control mb-2" placeholder="Email" required>
+      <input type="text" name="username" id="novo_username" class="form-control mb-2" placeholder="Usuário" required>
+      <input type="password" name="senha" id="novo_senha" class="form-control mb-2" placeholder="Senha" required>
+      <select name="tipo" id="novo_tipo" class="form-control mb-2" required onchange="mostrarPlanoNovoUsuario()">
+        <option value="">Selecione o tipo</option>
+        <option value="cliente">Cliente</option>
+        <option value="empresa">Empresa</option>
+        <option value="admin">Admin</option>
+      </select>
+      <div id="div_novo_plano" style="display:none;">
+        <label for="novo_plano">Plano</label>
+        <select name="plano" id="novo_plano" class="form-control mb-2">
+          <option value="">Selecione o plano</option>
+          <option value="basico">Básico - R$99,00/mês - 5 anúncios</option>
+          <option value="profissional">Profissional - R$199,00/mês - 10 anúncios</option>
+          <option value="premium">Premium - R$299,00/mês - 20 anúncios</option>
+        </select>
+      </div>
+      <input type="text" name="dias_acesso" id="novo_dias_acesso" class="form-control mb-2" placeholder="Dias de acesso">
+      <div style="text-align:right;">
+        <button type="submit" class="btn btn-primary">Criar</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalNovoUsuario')">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Usuário -->
+<div id="modalEditarUsuario" class="modal">
+  <div class="modal-content">
+    <h2 style="margin-bottom:20px;">Editar Usuário</h2>
+    <form id="formEditarUsuario" onsubmit="event.preventDefault(); editarUsuario(); return false;">
+      <input type="hidden" name="user_id" id="edit_user_id">
+      <input type="text" name="nome" id="edit_nome" class="form-control mb-2" placeholder="Nome" required>
+      <input type="email" name="email" id="edit_email" class="form-control mb-2" placeholder="Email" required>
+      <input type="text" name="username" id="edit_username" class="form-control mb-2" placeholder="Usuário" required>
+      <select name="tipo" id="edit_tipo" class="form-control mb-2" required onchange="mostrarPlanoEditarUsuario()">
+        <option value="">Selecione o tipo</option>
+        <option value="cliente">Cliente</option>
+        <option value="empresa">Empresa</option>
+        <option value="admin">Admin</option>
+      </select>
+      <div id="div_edit_plano" style="display:none;">
+        <label for="edit_plano">Plano</label>
+        <select name="plano" id="edit_plano" class="form-control mb-2">
+          <option value="">Selecione o plano</option>
+          <option value="basico">Básico - R$99,00/mês - 5 anúncios</option>
+          <option value="profissional">Profissional - R$199,00/mês - 10 anúncios</option>
+          <option value="premium">Premium - R$299,00/mês - 20 anúncios</option>
+        </select>
+      </div>
+      <input type="text" name="dias_acesso" id="edit_dias_acesso" class="form-control mb-2" placeholder="Dias de acesso">
+      <div style="text-align:right;">
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModal('modalEditarUsuario')">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Resetar Senha -->
+<div id="modalResetarSenha" class="modal" style="display:none;position:fixed;z-index:10;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,0.4);">
+  <div style="background:#fff;margin:10% auto;padding:20px;border:1px solid #888;width:300px;">
+    <h3>Resetar Senha</h3>
+    <form id="formResetarSenha" onsubmit="resetarSenha(); return false;">
+      <input id="reset_id" type="hidden">
+      <input id="reset_nova" placeholder="Nova senha" type="password" autocomplete="current-password"><br>
+      <button type="submit">Salvar</button>
+      <button type="button" onclick="fecharModalResetarSenha()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/admin_usuarios.js"></script>
+<script>
+function abrirModalNovoUsuario() {
+  // Limpa os campos do formulário
+  document.getElementById('formNovoUsuario').reset();
+  document.getElementById('novo_nome').value = '';
+  document.getElementById('novo_email').value = '';
+  document.getElementById('novo_username').value = '';
+  document.getElementById('novo_senha').value = '';
+  document.getElementById('novo_tipo').value = '';
+  document.getElementById('novo_plano').value = '';
+  document.getElementById('novo_dias_acesso').value = '';
+  document.getElementById('div_novo_plano').style.display = 'none';
+  document.getElementById('modalNovoUsuario').style.display = 'block';
+}
+</script>
+<script>
+// Funções JS para manipular modais e carregar usuários
+window.addEventListener('DOMContentLoaded', () => {
+  carregarUsuarios().catch(e => alert('Erro ao carregar usuários: ' + e.message));
+});
+function mostrarPlanoNovoUsuario() {
+  var tipo = document.getElementById('novo_tipo').value;
+  var divPlano = document.getElementById('div_novo_plano');
+  if (tipo === 'empresa') {
+    divPlano.style.display = '';
+  } else {
+    divPlano.style.display = 'none';
+    document.getElementById('novo_plano').value = '';
+  }
+}
+function mostrarPlanoEditarUsuario() {
+  var tipo = document.getElementById('edit_tipo').value;
+  var divPlano = document.getElementById('div_edit_plano');
+  if (tipo === 'empresa') {
+    divPlano.style.display = '';
+  } else {
+    divPlano.style.display = 'none';
+    if(document.getElementById('edit_plano')) document.getElementById('edit_plano').value = '';
+  }
+}
+</script>
+{% endblock %}
+
+<div id="modalNovoUsuario" class="modal">
+  <div class="modal-content">
+    <h2>Novo Usuário</h2>
+    <form id="formNovoUsuario">
+      <input type="text" name="nome" placeholder="Nome" required><br>
+      <input type="email" name="email" placeholder="Email" required><br>
+      <input type="text" name="username" placeholder="Usuário" required><br>
+      <input type="password" name="senha" placeholder="Senha" required><br>
+      <select name="tipo" required>
+        <option value="">Selecione o tipo</option>
+        <option value="cliente">Cliente</option>
+        <option value="empresa">Empresa</option>
+        <option value="admin">Admin</option>
+      </select><br>
+      <input type="text" name="plano" placeholder="Plano"><br>
+      <input type="text" name="dias_acesso" placeholder="Dias de acesso"><br>
+      <button type="submit">Criar</button>
+      <button type="button" onclick="fecharModal('modalNovoUsuario')">Cancelar</button>
+        <select name="tipo" id="novo_tipo" required onchange="mostrarPlanoNovoUsuario()">
+          <option value="">Selecione o tipo</option>
+          <option value="cliente">Cliente</option>
+          <option value="empresa">Empresa</option>
+          <option value="admin">Admin</option>
+        </select><br>
+        <div id="div_novo_plano" style="display:none;">
+          <label for="novo_plano">Plano</label>
+          <select name="plano" id="novo_plano">
+            <option value="">Selecione o plano</option>
+            <option value="basico">Básico - R$99,00/mês - 5 anúncios</option>
+            <option value="profissional">Profissional - R$199,00/mês - 10 anúncios</option>
+            <option value="premium">Premium - R$299,00/mês - 20 anúncios</option>
+          </select><br>
+        </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Usuário -->
+<div id="modalEditarUsuario" class="modal">
+  <div class="modal-content">
+    <h2>Editar Usuário</h2>
+    <form id="formEditarUsuario">
+      <input type="hidden" name="user_id" id="edit_user_id">
+      <input type="text" name="nome" id="edit_nome" placeholder="Nome" required><br>
+      <input type="email" name="email" id="edit_email" placeholder="Email" required><br>
+      <input type="text" name="username" id="edit_username" placeholder="Usuário" required><br>
+      <select name="tipo" id="edit_tipo" required>
+        <option value="">Selecione o tipo</option>
+        <option value="cliente">Cliente</option>
+        <option value="empresa">Empresa</option>
+        <option value="admin">Admin</option>
+      </select><br>
+      <input type="text" name="plano" id="edit_plano" placeholder="Plano"><br>
+      <input type="text" name="dias_acesso" id="edit_dias_acesso" placeholder="Dias de acesso"><br>
+      <button type="submit">Salvar</button>
+      <button type="button" onclick="fecharModal('modalEditarUsuario')">Cancelar</button>
+        <select name="tipo" id="edit_tipo" required onchange="mostrarPlanoEditarUsuario()">
+          <option value="">Selecione o tipo</option>
+          <option value="cliente">Cliente</option>
+          <option value="empresa">Empresa</option>
+          <option value="admin">Admin</option>
+        </select><br>
+        <div id="div_edit_plano" style="display:none;">
+          <label for="edit_plano">Plano</label>
+          <select name="plano" id="edit_plano">
+            <option value="">Selecione o plano</option>
+            <option value="basico">Básico - R$99,00/mês - 5 anúncios</option>
+            <option value="profissional">Profissional - R$199,00/mês - 10 anúncios</option>
+            <option value="premium">Premium - R$299,00/mês - 20 anúncios</option>
+          </select><br>
+        </div>
+        <input type="hidden" name="user_id" id="edit_user_id">
+        <input type="text" name="nome" id="edit_nome" placeholder="Nome" required><br>
+        <input type="email" name="email" id="edit_email" placeholder="Email" required><br>
+        <input type="text" name="username" id="edit_username" placeholder="Usuário" required><br>
+        <select name="tipo" id="edit_tipo" required onchange="mostrarPlanoEditarUsuario()">
+          <option value="">Selecione o tipo</option>
+          <option value="cliente">Cliente</option>
+          <option value="empresa">Empresa</option>
+          <option value="admin">Admin</option>
+        </select><br>
+        <div id="div_edit_plano" style="display:none;">
+          <label for="edit_plano">Plano</label>
+          <select name="plano" id="edit_plano">
+            <option value="">Selecione o plano</option>
+            <option value="basico">Básico - R$99,00/mês - 5 anúncios</option>
+            <option value="profissional">Profissional - R$199,00/mês - 10 anúncios</option>
+            <option value="premium">Premium - R$299,00/mês - 20 anúncios</option>
+          </select><br>
+        </div>
+        <input type="text" name="dias_acesso" id="edit_dias_acesso" placeholder="Dias de acesso"><br>
+        <button type="submit">Salvar</button>
+        <button type="button" onclick="fecharModal('modalEditarUsuario')">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Resetar Senha -->
+<div id="modalResetarSenha" class="modal" style="display:none;position:fixed;z-index:10;left:0;top:0;width:100%;height:100%;overflow:auto;background:rgba(0,0,0,0.4);">
+  <div style="background:#fff;margin:10% auto;padding:20px;border:1px solid #888;width:300px;">
+    <h3>Resetar Senha</h3>
+    <input id="reset_id" type="hidden">
+    <input id="reset_nova" placeholder="Nova senha" type="password"><br>
+    <button onclick="resetarSenha()">Salvar</button>
+    <button onclick="fecharModalResetarSenha()">Cancelar</button>
+  </div>
+</div>
+<div id="modalResetarSenha" class="modal" style="display:none;position:fixed;z-index:10;left:0;top:0;width:300px;overflow:auto;background:rgba(0,0,0,0.4);">
+  <div style="background:#fff;margin:10% auto;padding:20px;border:1px solid #888;width:300px;">
+    <h3>Resetar Senha</h3>
+    <form id="formResetarSenha" onsubmit="resetarSenha(); return false;">
+      <input id="reset_id" type="hidden">
+      <input id="reset_nova" placeholder="Nova senha" type="password" autocomplete="current-password"><br>
+      <button type="submit">Salvar</button>
+      <button type="button" onclick="fecharModalResetarSenha()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<script src="/static/js/admin_usuarios.js"></script>
+
