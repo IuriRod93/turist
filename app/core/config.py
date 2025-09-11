@@ -3,9 +3,13 @@ Configurações da aplicação
 """
 
 from typing import List, Optional, Any
-from pydantic_settings import BaseSettings
-from pydantic import AnyHttpUrl, validator
+from pydantic import AnyHttpUrl, validator, BaseModel
 import os
+
+class BaseSettings(BaseModel):
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
 
 class Settings(BaseSettings):
     # Dados do pagador Mercado Pago
