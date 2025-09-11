@@ -13,11 +13,6 @@ from app.core.database import engine, Base, get_db
 from app.core.static import setup_static_files
 from pathlib import Path
 
-# Initialize templates
-templates = Jinja2Templates(directory="templates")
-from fastapi.middleware.cors import CORSMiddleware
-from starlette.middleware.authentication import AuthenticationMiddleware
-from starlette.middleware.sessions import SessionMiddleware
 from starlette.authentication import AuthenticationBackend, AuthCredentials, SimpleUser
 from sqlalchemy.orm import Session
 from app.core.config import settings
@@ -34,9 +29,45 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
+# Initialize templates here for job platform
+templates = Jinja2Templates(directory="templates")
+
+# Job platform test route - add immediately
+@app.get("/test-job-platform")
+async def test_job_platform():
+    return {"message": "Job platform is working!", "status": "ok"}
+
+# Job platform homepage route
+@app.get("/meu-free")
+async def job_platform_home(request: Request):
+    return templates.TemplateResponse("job_platform.html", {"request": request})
+
+# Direct API route for jobs (bypassing router for testing)
+@app.get("/jobs-api")
+async def get_jobs_direct(db: Session = Depends(get_db)):
+    from app.models.job_posting import JobPosting
+    jobs = db.query(JobPosting).limit(10).all()
+    jobs_data = []
+    for job in jobs:
+        jobs_data.append({
+            "id": job.id,
+            "title": job.title,
+            "company_name": job.company_name,
+            "description": job.description,
+            "location": job.location,
+            "job_type": job.job_type,
+            "experience_level": job.experience_level,
+            "salary_min": job.salary_min,
+            "salary_max": job.salary_max,
+            "remote_work": job.remote_work,
+            "created_at": job.created_at.isoformat() if job.created_at else None
+        })
+    return {"jobs": jobs_data, "count": len(jobs_data)}
+
 # Importar e incluir os routers
 from app.api.v1.endpoints import anuncios_list
 from app.api.v1.endpoints import job_postings
+from app.api.v1.endpoints import meu_free
 
 app.include_router(
     anuncios_list.router,
@@ -51,18 +82,15 @@ app.include_router(
     tags=["job_postings"]
 )
 
+# MeuFree demo route
+app.include_router(
+    meu_free.router,
+    prefix="/meu-free",
+    tags=["meu_free"]
+)
+
 # Configurar sistema de arquivos estáticos
 setup_static_files(app)
-
-# Add job platform homepage route
-@app.get("/meu-free")
-async def job_platform_home(request: Request):
-    return templates.TemplateResponse("job_platform.html", {"request": request})
-
-# Test route
-@app.get("/test-job-platform")
-async def test_job_platform():
-    return {"message": "Job platform is working!", "status": "ok"}
 
 # Rota para favicon.ico
 from fastapi.responses import FileResponse
