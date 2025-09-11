@@ -12,6 +12,9 @@ from app.core.config import settings
 from app.core.database import engine, Base, get_db
 from app.core.static import setup_static_files
 from pathlib import Path
+
+# Initialize templates
+templates = Jinja2Templates(directory="templates")
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.authentication import AuthenticationMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -33,6 +36,7 @@ app = FastAPI(
 
 # Importar e incluir os routers
 from app.api.v1.endpoints import anuncios_list
+from app.api.v1.endpoints import job_postings
 
 app.include_router(
     anuncios_list.router,
@@ -40,8 +44,25 @@ app.include_router(
     tags=["anuncios"]
 )
 
+# Job platform routes
+app.include_router(
+    job_postings.router,
+    prefix="/api/v1",
+    tags=["job_postings"]
+)
+
 # Configurar sistema de arquivos estáticos
 setup_static_files(app)
+
+# Add job platform homepage route
+@app.get("/meu-free")
+async def job_platform_home(request: Request):
+    return templates.TemplateResponse("job_platform.html", {"request": request})
+
+# Test route
+@app.get("/test-job-platform")
+async def test_job_platform():
+    return {"message": "Job platform is working!", "status": "ok"}
 
 # Rota para favicon.ico
 from fastapi.responses import FileResponse

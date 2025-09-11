@@ -9,12 +9,15 @@ from app.core.database import Base
 import enum
 
 class UserType(enum.Enum):
+    JOB_SEEKER = "job_seeker"  # Future employee (job seeker)
+    EMPLOYER = "employer"      # Employer (company/HR)
+    ADMIN = "admin"           # Admin panel for software owner
+    # Legacy types for compatibility
     HOSPEDE = "hospede"
     GUIA = "guia"
     AGENCIA = "agencia"
     CLIENTE = "cliente"
     FROTISTA = "frotista"
-    ADMIN = "admin"
 
 class User(Base):
     def set_password(self, password: str):
@@ -49,6 +52,9 @@ class User(Base):
     veiculos = relationship("Veiculo", back_populates="frotista")
     avaliacoes = relationship("Avaliacao", back_populates="usuario")
     notificacoes = relationship("Notificacao", back_populates="usuario")
+    # Job platform relationships
+    job_postings = relationship("JobPosting", back_populates="employer")
+    job_applications = relationship("JobApplication", back_populates="applicant")
 
 # Importação tardia para evitar problemas de referência circular
 from app.models.anuncio import Anuncio
